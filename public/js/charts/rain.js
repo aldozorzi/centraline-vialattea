@@ -4,11 +4,11 @@ import { formatWall, smartHover } from '../model.js';
 import { hourlyPoints, hourlyValidCount } from '../availability.js';
 import { isFiniteNumber } from '../units.js';
 
-export const KEY = 'pioggia';
+export const KEY = 'rain';
 export const TITLE = 'Pioggia';
 export const UNIT = 'mm/h';
 
-/** Cumulate nel periodo visibile: riparte da zero all'inizio della finestra. */
+/** Cumulative over the visible window: restarts from zero at the window start. */
 export function cumulativeFor(points, startMs) {
   let sum = 0;
   return points.map((p) => {
@@ -23,11 +23,11 @@ export function cumulativeFor(points, startMs) {
 export function build(station, period, { nowMs, dark = false } = {}) {
   const colors = themeColors(dark);
   const s = station.serie.P_1H;
-  const warnings = [...(station.avvisi || [])];
+  const warnings = [...(station.warnings || [])];
 
   let points = hourlyPoints(s);
   if (hourlyValidCount(s) < 2) {
-    // Fallback: nessun campione al minuto 00, si usano tutti i campioni.
+    // Fallback: no samples at minute 00, use all samples.
     points = s.times.map((t, i) => ({ t, v: s.values[i] }));
     warnings.push('Pioggia: nessun campione orario, usati tutti i campioni.');
   }

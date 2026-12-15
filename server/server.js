@@ -7,8 +7,8 @@ import { fetchStation, UpstreamError } from './upstream.js';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(rootDir, 'public');
-// data.json vive in public/: su Vercel viene servito statico dalla CDN a /data.json,
-// in locale lo serve questa route rileggendo il file a ogni richiesta.
+// data.json lives in public/: on Vercel it is served statically by the CDN at /data.json,
+// locally this route serves it by re-reading the file on every request.
 const dataJsonPath = join(publicDir, 'data.json');
 
 export function createApp() {
@@ -22,7 +22,7 @@ export function createApp() {
     next();
   });
 
-  // L'elenco: riletto a ogni richiesta, così le modifiche a data.json si vedono subito.
+  // The list: re-read on every request, so edits to data.json show up immediately.
   app.get('/data.json', async (req, res) => {
     try {
       const body = await readFile(dataJsonPath, 'utf8');
@@ -30,11 +30,11 @@ export function createApp() {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.send(body);
     } catch (e) {
-      res.status(500).json({ errore: 'Elenco centraline non disponibile', dettaglio: String(e?.message || e), codice: null });
+      res.status(500).json({ error: 'Elenco centraline non disponibile', detail: String(e?.message || e), code: null });
     }
   });
 
-  app.get('/api/stazione/:code', async (req, res) => {
+  app.get('/api/station/:code', async (req, res) => {
     const started = Date.now();
     try {
       const result = await fetchStation(req.params.code, { refresh: req.query.refresh === '1' });
@@ -42,8 +42,8 @@ export function createApp() {
       res.setHeader('X-Cache', result.cache);
       res.setHeader('X-Upstream-Url', result.upstreamUrl);
       res.setHeader('X-Response-Ms', String(Date.now() - started));
-      // Cache edge 30 minuti per centralina (utile soprattutto sulle funzioni
-      // serverless, dove la cache in memoria è effimera). Con ?refresh=1 niente cache.
+      // 30-minute edge cache per station (especially useful on serverless functions,
+      // where the in-memory cache is ephemeral). No caching with ?refresh=1.
       if (req.query.refresh === '1') {
         res.setHeader('Cache-Control', 'private, no-store');
       } else {
@@ -52,15 +52,15 @@ export function createApp() {
       res.json(result.json);
     } catch (e) {
       if (e instanceof UpstreamError) {
-        res.status(e.status).json({ errore: e.message, dettaglio: e.dettaglio, codice: req.params.code });
+        res.status(e.status).json({ error: e.message, detail: e.detail, code: req.params.code });
       } else {
-        res.status(500).json({ errore: 'Errore interno del proxy', dettaglio: String(e?.message || e), codice: req.params.code });
+        res.status(500).json({ error: 'Errore interno del proxy', detail: String(e?.message || e), code: req.params.code });
       }
     }
   });
 
   app.use('/api', (req, res) => {
-    res.status(404).json({ errore: 'Endpoint non trovato', dettaglio: req.originalUrl, codice: null });
+    res.status(404).json({ error: 'Endpoint non trovato', detail: req.originalUrl, code: null });
   });
 
   app.use(express.static(publicDir, { index: 'index.html', dotfiles: 'deny' }));
@@ -72,7 +72,7 @@ const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.
 if (isMain) {
   const app = createApp();
   app.listen(config.port, config.host, () => {
-    console.log(`Visualizzatore centraline Meteo 3R: http://${config.host}:${config.port}/`);
+    console.log(`Centraline Vialattea: http://${config.host}:${config.port}/`);
     console.log(`Proxy verso: ${config.upstreamBase}`);
   });
 }

@@ -3,11 +3,11 @@ import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
 import { formatWall } from '../model.js';
 import { isFiniteNumber } from '../units.js';
 
-export const KEY = 'umidita';
+export const KEY = 'humidity';
 export const TITLE = 'Umidità relativa';
 export const UNIT = '%';
 
-// Colore accessibile (contrasto su bianco), invece del ciano puro dell'app ufficiale.
+// Accessible color (contrast on white), instead of the official app's pure cyan.
 const COLOR = '#007C91';
 
 export function build(station, period, { nowMs, dark = false } = {}) {

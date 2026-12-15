@@ -4,10 +4,10 @@ import { cacheGet, cacheSet, cacheDelete } from './cache.js';
 const inFlight = new Map();
 
 export class UpstreamError extends Error {
-  constructor(status, message, dettaglio) {
+  constructor(status, message, detail) {
     super(message);
     this.status = status;
-    this.dettaglio = dettaglio || message;
+    this.detail = detail || message;
   }
 }
 
@@ -90,7 +90,7 @@ async function fetchUpstream(code, { refresh = false } = {}) {
 }
 
 /**
- * Scarica (o serve dalla cache) il JSON di una stazione.
+ * Downloads (or serves from cache) a station's JSON.
  * @returns {Promise<{json:object, cache:string, fetchedAt:number, upstreamUrl:string, code:string}>}
  */
 export async function fetchStation(rawCode, opts = {}) {

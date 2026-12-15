@@ -115,7 +115,7 @@ CORS. Questa differenza è la fonte del malinteso.
 
 **Caso con proxy (funziona).**
 
-1. La pagina chiama `GET /api/stazione/PIE_261` sullo **stesso origin** da cui è
+1. La pagina chiama `GET /api/station/PIE_261` sullo **stesso origin** da cui è
    servita (`http://localhost:8080`). Essendo same-origin, il browser non applica il
    CORS.
 2. Il processo Node riceve la richiesta. Node non è un browser: quando fa la richiesta
@@ -126,7 +126,7 @@ CORS. Questa differenza è la fonte del malinteso.
 
 ```
 Browser (origine http://localhost:8080)
-   │  GET /api/stazione/PIE_261          ← same-origin, nessun CORS
+   │  GET /api/station/PIE_261          ← same-origin, nessun CORS
    ▼
 Proxy Node (127.0.0.1:8080)
    │  GET https://staticm3r.../misure_PIE_261.json   ← server-side, CORS non si applica
@@ -147,7 +147,7 @@ l'errore resta. Non aggira eventuali limiti di rate (per questo la cache e il po
 30 minuti sono parte del progetto). Non serve a leggere file locali: i dati sono sempre
 quelli live di ARPA.
 
-**Aggiornamento.** Ogni 30 minuti la pagina richiama `/api/stazione/PIE_261`; il proxy
+**Aggiornamento.** Ogni 30 minuti la pagina richiama `/api/station/PIE_261`; il proxy
 rifà la richiesta ad ARPA, oppure restituisce la copia in cache se è stata scaricata da
 meno di 30 minuti (cache per centralina: 30 minuti, ritenuta più che sufficiente). Non c'è alcun file locale da aggiornare.
 
@@ -296,7 +296,7 @@ Plotly (fragilità e privacy), framework con build (non necessari per 5 grafici)
 ┌──────────────┐   /data.json    ┌─────────────────────────────┐
 │  Browser     │◄────────────────│  Express (localhost:8080)   │
 │              │                 │                             │
-│  index.html  │  /api/stazione  │  cache in memoria (30 min)   │
+│  index.html  │  /api/station  │  cache in memoria (30 min)   │
 │  app.js      │────────────────►│  timeout 15 s, no retry     │
 │  charts.js   │◄────────────────│  ETag/Last-Modified         │
 └──────────────┘   JSON pulito   └──────────────┬──────────────┘
@@ -340,15 +340,15 @@ progetto/
 │     ├─ units.js               ← km/h ↔ kts, cardinali
 │     ├─ charts.js              ← orchestrazione Plotly
 │     ├─ charts/
-│     │  ├─ temperatura.js
-│     │  ├─ pioggia.js
-│     │  ├─ umidita.js
-│     │  ├─ vento.js
-│     │  └─ neve.js
+│     │  ├─ temperature.js
+│     │  ├─ rain.js
+│     │  ├─ humidity.js
+│     │  ├─ wind.js
+│     │  └─ snow.js
 │     └─ ui/
-│        ├─ lista.js
-│        ├─ dettaglio.js
-│        ├─ stati.js            ← skeleton, vuoto, errore
+│        ├─ list.js
+│        ├─ detail.js
+│        ├─ states.js            ← skeleton, vuoto, errore
 │        └─ a11y.js             ← tabelle alternative, focus
 └─ test/
    ├─ fixtures/                 ← JSON reali ridotti (vedi §10)
@@ -388,8 +388,8 @@ contiene URL e non contiene file locali.
 
 ```json
 [
-  { "codice": "PIE_261", "nome": "Clot Della Soma" },
-  { "codice": "PIE_262", "nome": "Sestriere" }
+  { "code": "PIE_261", "name": "Clot Della Soma" },
+  { "code": "PIE_262", "name": "Sestriere" }
 ]
 ```
 
@@ -403,11 +403,11 @@ contiene URL e non contiene file locali.
 
 | Campo | Obbligatorio | Tipo | Significato |
 |-------|--------------|------|-------------|
-| `codice` | sì | stringa | codice della stazione, es. `PIE_261` (si può scrivere anche `261`) |
-| `nome` | no | stringa | etichetta in colonna; se assente si mostra il codice finché non arriva il nome ARPA |
+| `code` | sì | stringa | codice della stazione, es. `PIE_261` (si può scrivere anche `261`) |
+| `name` | no | stringa | etichetta in colonna; se assente si mostra il codice finché non arriva il nome ARPA |
 
 Non ci sono altri campi: niente gruppi, provincia, stato attivo, ordinamento, URL,
-percorsi di file o impostazioni. Solo codice e nome.
+percorsi di file o impostazioni. Solo `code` e `name`.
 
 Regole:
 
@@ -415,7 +415,7 @@ Regole:
 2. se il codice non contiene `_`, si antepone `PIE_` (`261` → `PIE_261`);
 3. gli zeri iniziali si preservano;
 4. i duplicati si scartano (vince la prima occorrenza) con un avviso discreto;
-5. le voci senza `codice` valido si scartano senza bloccare le altre.
+5. le voci senza `code` valido si scartano senza bloccare le altre.
 
 ### 5.4 Impostazioni (fuori da data.json)
 
@@ -428,7 +428,7 @@ modificarle per aggiungere una stazione.
 
 1. Prendi il codice dall'URL del file: `misure_PIE_261.json` → `PIE_261`
    (oppure `261`).
-2. Aggiungi `{ "codice": "PIE_261", "nome": "Clot Della Soma" }` all'array.
+2. Aggiungi `{ "code": "PIE_261", "name": "Clot Della Soma" }` all'array.
 3. Salva e ricarica la pagina.
 
 Non serve sapere in anticipo quali sensori abbia la stazione: la disponibilità si
@@ -452,7 +452,7 @@ calcola al click.
 1. Aggiorna l'hash (`#PIE_261`), lo stato "selezionata" e il focus.
 2. Annulla la richiesta precedente se ancora in volo.
 3. Cerca in cache (memoria → `sessionStorage`, TTL 1800 s, valore in `config.js`).
-4. Se non c'è, `GET /api/stazione/PIE_261`; mostra skeleton (header + 3 card).
+4. Se non c'è, `GET /api/station/PIE_261`; mostra skeleton (header + 3 card).
 5. Valida e normalizza la risposta (§6.3).
 6. Disegna header, badge, riepilogo e i grafici disponibili.
 7. Programma il refresh della sola stazione attiva.
@@ -464,7 +464,7 @@ scartate.
 
 ### 6.2 Contratto dell'API interna
 
-`GET /api/stazione/{codice}`
+`GET /api/station/{code}`
 
 - 200: JSON della stazione, inalterato nella sostanza, con header diagnostici
   `X-Fetch-Time`, `X-Cache` (`HIT`/`MISS`), `X-Upstream-Url`.
@@ -474,7 +474,7 @@ scartate.
 - 504: timeout upstream.
 - 500: errore interno.
 
-Il corpo degli errori è uniforme: `{ "errore": "...", "dettaglio": "...", "codice": "..." }`.
+Il corpo degli errori è uniforme: `{ "error": "...", "detail": "...", "code": "..." }`.
 Il dettaglio tecnico non viene mai mostrato all'utente, solo nel pannello debug.
 
 `GET /data.json` serve l'elenco con `Cache-Control: no-cache` per vedere subito le modifiche.
@@ -527,15 +527,15 @@ ripetuta è ambigua; la deduplica tiene l'ultimo campione e il grafico resta cor
 
 Per ogni stazione si produce un oggetto con:
 
-- `codice`, `nome`, `anagrafica` (blocco `ANAGRAFICA` del file, campi già ripuliti,
+- `code`, `name`, `registry` (blocco `ANAGRAFICA` del file, campi già ripuliti,
   stringhe vuote → assenti);
 - `serie`: mappa `T`, `RH`, `P_1H`, `VV`, `VVR`, `DD`, `DDR`, `HS`, `HS_V`, `I`;
   ogni serie ha `punti` (coppie istante/valore), `validi`, `primo`, `ultimo`, `min`, `max`;
-- `statistiche`: campi presenti in `DATI_STAT`, con data parsata e etichetta smart;
-- `disponibilita`: mappa `temperatura`, `pioggia`, `umidita`, `vento`, `neve`
+- `stats`: campi presenti in `DATI_STAT`, con data parsata e etichetta smart;
+- `availability`: mappa `temperature`, `rain`, `humidity`, `wind`, `snow`
   → booleano + motivo dell'eventuale assenza;
-- `freschezza`: `ultimoDato`, `aggiornato`, `inRitardo`;
-- `avvisi`: note di stazione, dati stagionali, serie parziali.
+- `freshness`: `lastData`, `updated`, `stale`;
+- `warnings`: note di stazione, dati stagionali, serie parziali.
 
 Le serie restano con i `null` interni: servono a interrompere la linea nei buchi
 (nessuna interpolazione ingannevole). Per i calcoli (min/max, cumulate) si considerano
@@ -547,7 +547,7 @@ solo i valori finiti.
 |---------|----------|
 | Server, memoria | 1800 s (30 min) per codice; mappa limitata alle ultime 50 stazioni |
 | Server, validazione | inoltro `If-None-Match` / `If-Modified-Since`; su 304 riusa il corpo |
-| Client, `sessionStorage` | 1800 s (30 min), solo le stazioni dell'elenco, chiave `meteo3r.cache.{codice}` |
+| Client, `sessionStorage` | 1800 s (30 min), solo le stazioni dell'elenco, chiave `meteo3r.cache.{code}` |
 | Client, memoria | stessa durata, sopravvive ai cambi stazione nella stessa sessione |
 | Refresh | solo stazione attiva, ogni 1800 s (`config.js`), sospeso con tab nascosta |
 | Manuale | nessun pulsante dedicato: i dati vengono dalla cache (30 min); il bypass resta possibile solo via `?refresh=1` lato API/debug |
@@ -637,9 +637,7 @@ scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 
 - Denominazione con iniziali maiuscole (come fa l'app ufficiale), codice in mono.
 - Riga metadati: comune, sigla provincia, quota, regione, bacino.
-- `TIPO` come chip neutro; link "Scheda ARPA" (facoltativo) e link al JSON originale
-  (utile per debug, apre `/api/...` in nuova scheda).
-- `NOTE_STAZ` in un banner informativo giallo tenue, chiudibile, se non vuota.
+- `TIPO` come chip neutro.
 - Badge di disponibilità: `T`, `RH`, `P`, `V`, `N`, verdi se la serie ha dati,
   grigi con tooltip "non disponibile" altrimenti. Ricavati dai dati, non da `TIPO`.
 - Indicatore freschezza: "Aggiornato alle 09:35" oppure "Ultimo dato: 08:00 del 14/12"
@@ -739,11 +737,11 @@ al container tramite `ResizeObserver`.
 
 | Chiave | Contenuto |
 |--------|-----------|
-| `meteo3r.ultimaStazione` | codice selezionato |
-| `meteo3r.unitaVento` | `km/h` o `kts` |
-| `meteo3r.periodo` | ultimo periodo scelto (default per i nuovi grafici) |
-| `meteo3r.tema` | `chiaro`/`scuro`/`auto` |
-| `meteo3r.cache.{codice}` | payload con timestamp (sessionStorage) |
+| `meteo3r.lastStation` | codice selezionato |
+| `meteo3r.windUnit` | `km/h` o `kts` |
+| `meteo3r.period` | ultimo periodo scelto (default per i nuovi grafici) |
+| `meteo3r.theme` | `chiaro`/`scuro`/`auto` |
+| `meteo3r.cache.{code}` | payload con timestamp (sessionStorage) |
 
 L'hash `#PIE_261` ha precedenza sulla preferenza salvata: un link condiviso apre
 sempre la stazione indicata.
@@ -1063,7 +1061,7 @@ chiamano la rete.
 
 | Milestone | Contenuto | Criterio di accettazione |
 |-----------|-----------|--------------------------|
-| **M0** Scheletro | server Express, static, `/api/stazione`, `/data.json`, log | `npm start` apre la pagina e restituisce il JSON di 261 |
+| **M0** Scheletro | server Express, static, `/api/station`, `/data.json`, log | `npm start` apre la pagina e restituisce il JSON di 261 |
 | **M1** `data.json` + elenco | array, validazione, ordine, hash, tastiera | `PIE_261` e `PIE_262` sono navigabili, deep link funzionante |
 | **M2** Caricamento + testata | fetch/cache/abort, normalizzazione, dati identificativi, badge, riepilogo | 261 e 262 mostrano header e card corrette |
 | **M3** Grafici base | Plotly, temperatura, umidità, stato vuoto | 2 grafici corretti e responsive |

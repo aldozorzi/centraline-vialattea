@@ -52,24 +52,24 @@ after(async () => {
   await new Promise((r) => upstream.close(r));
 });
 
-test('cache proxy: TTL 30 minuti per centralina', () => {
+test('proxy cache: 30-minute TTL per station', () => {
   assert.equal(config.ttlMs, 30 * 60 * 1000);
 });
 
-test('GET /data.json serve l\'elenco con no-cache', async () => {
+test('GET /data.json serves the station list with no-cache', async () => {
   const res = await fetch(`${base}/data.json`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get('cache-control') || '', /no-cache/);
   const data = await res.json();
   assert.ok(Array.isArray(data) && data.length >= 2);
-  assert.ok(data.every((s) => typeof s.codice === 'string'));
-  assert.ok(data.some((s) => s.codice === 'PIE_261') && data.some((s) => s.codice === 'PIE_262'));
+  assert.ok(data.every((s) => typeof s.code === 'string'));
+  assert.ok(data.some((s) => s.code === 'PIE_261') && data.some((s) => s.code === 'PIE_262'));
 });
 
-test('GET /api/stazione/PIE_261 -> 200, poi cache HIT', async () => {
+test('GET /api/station/PIE_261 -> 200, then cache HIT', async () => {
   cacheClear();
   upstreamHits.count = 0;
-  const r1 = await fetch(`${base}/api/stazione/PIE_261`);
+  const r1 = await fetch(`${base}/api/station/PIE_261`);
   assert.equal(r1.status, 200);
   assert.equal(r1.headers.get('x-cache'), 'MISS');
   assert.match(r1.headers.get('cache-control') || '', /s-maxage=1800/, 'cache edge 30 minuti');
@@ -77,48 +77,48 @@ test('GET /api/stazione/PIE_261 -> 200, poi cache HIT', async () => {
   const j1 = await r1.json();
   assert.equal(j1.ANAGRAFICA.DENOMINAZIONE, 'Clot Della Soma');
 
-  const r2 = await fetch(`${base}/api/stazione/PIE_261`);
+  const r2 = await fetch(`${base}/api/station/PIE_261`);
   assert.equal(r2.status, 200);
   assert.equal(r2.headers.get('x-cache'), 'HIT');
   assert.equal(upstreamHits.count, 1, 'la seconda chiamata non deve toccare l\'upstream');
 
-  const r3 = await fetch(`${base}/api/stazione/PIE_261?refresh=1`);
+  const r3 = await fetch(`${base}/api/station/PIE_261?refresh=1`);
   assert.equal(r3.status, 200);
   assert.equal(upstreamHits.count, 2, '?refresh=1 deve bypassare la cache');
 });
 
-test('codice senza prefisso normalizzato lato proxy', async () => {
-  const res = await fetch(`${base}/api/stazione/261`);
+test('code without prefix normalized by the proxy', async () => {
+  const res = await fetch(`${base}/api/station/261`);
   assert.equal(res.status, 200);
 });
 
-test('codice invalido -> 400 con corpo uniforme', async () => {
-  const res = await fetch(`${base}/api/stazione/%2E%2E%2Fetc`);
+test('invalid code -> 400 with uniform error body', async () => {
+  const res = await fetch(`${base}/api/station/%2E%2E%2Fetc`);
   assert.equal(res.status, 400);
   const body = await res.json();
-  assert.equal(typeof body.errore, 'string');
-  assert.equal(typeof body.dettaglio, 'string');
+  assert.equal(typeof body.error, 'string');
+  assert.equal(typeof body.detail, 'string');
 });
 
-test('stazione inesistente -> 404 (upstream HTML)', async () => {
-  const res = await fetch(`${base}/api/stazione/PIE_9999`);
+test('missing station -> 404 (upstream HTML)', async () => {
+  const res = await fetch(`${base}/api/station/PIE_9999`);
   assert.equal(res.status, 404);
   const body = await res.json();
-  assert.match(body.errore, /non trovata/i);
+  assert.match(body.error, /non trovata/i);
 });
 
-test('JSON malformato upstream -> 502', async () => {
-  const res = await fetch(`${base}/api/stazione/BAD_JSON`);
-  // BAD_JSON -> codice BAD_JSON (rete BAD) -> upstream stub: url contiene BADJSON? no, contiene BAD_JSON
+test('malformed upstream JSON -> 502', async () => {
+  const res = await fetch(`${base}/api/station/BAD_JSON`);
+  // BAD_JSON code (BAD network) -> stub upstream: url contains BADJSON? no, it contains BAD_JSON
   assert.ok([502, 404].includes(res.status), `status ${res.status}`);
 });
 
-test('upstream lento -> 504', async () => {
-  const res = await fetch(`${base}/api/stazione/SLOW_1`);
+test('slow upstream -> 504', async () => {
+  const res = await fetch(`${base}/api/station/SLOW_1`);
   assert.equal(res.status, 504);
 });
 
-test('static: index e traversal', async () => {
+test('static: index and traversal', async () => {
   const home = await fetch(`${base}/`);
   assert.equal(home.status, 200);
   assert.match(await home.text(), /Meteo 3R/);
@@ -128,7 +128,7 @@ test('static: index e traversal', async () => {
   assert.equal(plotly.status, 200);
 });
 
-test('CSP presente', async () => {
-  const res = await fetch(`${base}/api/stazione/PIE_261`);
+test('CSP header present', async () => {
+  const res = await fetch(`${base}/api/station/PIE_261`);
   assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
 });

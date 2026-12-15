@@ -1,4 +1,4 @@
-// Colonna sinistra: elenco delle centraline in data.json, nell'ordine del file.
+// Left column: list of stations from data.json, in file order.
 
 import { h } from './a11y.js';
 
@@ -26,20 +26,20 @@ export function renderList(container, stations, { selectedCode = '', focusedInde
   });
 
   stations.forEach((st, i) => {
-    const selected = st.codice === selectedCode;
+    const selected = st.code === selectedCode;
     const item = h('li', {
       class: `station-item${selected ? ' selected' : ''}`,
       role: 'option',
-      id: `station-${st.codice}`,
+      id: `station-${st.code}`,
       'aria-selected': selected ? 'true' : 'false',
-      'data-code': st.codice,
+      'data-code': st.code,
       'data-index': String(i),
     });
     item.append(
-      h('span', { class: 'station-name', text: st.nome }),
-      h('span', { class: 'station-code', text: st.codice }),
+      h('span', { class: 'station-name', text: st.name }),
+      h('span', { class: 'station-code', text: st.code }),
     );
-    item.addEventListener('click', () => onSelect?.(st.codice, i, { focus: false }));
+    item.addEventListener('click', () => onSelect?.(st.code, i, { focus: false }));
     list.append(item);
   });
 
@@ -50,7 +50,7 @@ export function renderList(container, stations, { selectedCode = '', focusedInde
       if (i === focusIdx) el.scrollIntoView({ block: 'nearest' });
     });
     const current = stations[focusIdx];
-    if (current) list.setAttribute('aria-activedescendant', `station-${current.codice}`);
+    if (current) list.setAttribute('aria-activedescendant', `station-${current.code}`);
   };
 
   list.addEventListener('keydown', (ev) => {
@@ -74,7 +74,7 @@ export function renderList(container, stations, { selectedCode = '', focusedInde
       const current = stations[focusIdx];
       if (current) {
         ev.preventDefault();
-        onSelect?.(current.codice, focusIdx, { focus: true });
+        onSelect?.(current.code, focusIdx, { focus: true });
       }
     }
   });

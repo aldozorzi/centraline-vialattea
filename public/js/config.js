@@ -1,4 +1,4 @@
-// Impostazioni dell'app. Non stanno in data.json: data.json è solo l'elenco.
+// App settings. They do not live in data.json: data.json is only the station list.
 export const CONFIG = {
   refreshSeconds: 1800,
   cacheTtlMs: 1800 * 1000,
@@ -8,10 +8,10 @@ export const CONFIG = {
 };
 
 const KEYS = {
-  lastStation: 'meteo3r.ultimaStazione',
-  windUnit: 'meteo3r.unitaVento',
-  period: 'meteo3r.periodo',
-  theme: 'meteo3r.tema',
+  lastStation: 'meteo3r.lastStation',
+  windUnit: 'meteo3r.windUnit',
+  period: 'meteo3r.period',
+  theme: 'meteo3r.theme',
   cachePrefix: 'meteo3r.cache.',
 };
 
@@ -28,7 +28,7 @@ function write(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch {
-    /* storage non disponibile: la preferenza vale solo per la sessione */
+    /* storage unavailable: the preference only lasts for the session */
   }
 }
 

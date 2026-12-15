@@ -1,6 +1,6 @@
 import { config } from './config.js';
 
-// Cache in memoria: una voce per codice, scadenza dopo ttlMs, massimo maxCacheEntries.
+// In-memory cache: one entry per code, expires after ttlMs, at most maxCacheEntries.
 const entries = new Map();
 
 export function cacheGet(code) {

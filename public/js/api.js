@@ -1,4 +1,4 @@
-// Client verso il proxy locale (/api/stazione/...) con cache memoria + sessionStorage.
+// Client for the local proxy (/api/station/...) with memory + sessionStorage cache.
 
 import { CONFIG, prefs } from './config.js';
 
@@ -22,7 +22,7 @@ function sessionSet(code, payload) {
   try {
     sessionStorage.setItem(prefs.cacheKey(code), JSON.stringify({ at: Date.now(), payload }));
   } catch {
-    /* quota piena o storage negato: resta la cache in memoria */
+    /* quota full or storage denied: fall back to the in-memory cache */
   }
 }
 
@@ -48,29 +48,29 @@ export function cacheInvalidate(code) {
 }
 
 export class ApiError extends Error {
-  constructor(status, errore, dettaglio) {
-    super(errore);
+  constructor(status, error, detail) {
+    super(error);
     this.status = status;
-    this.dettaglio = dettaglio || errore;
+    this.detail = detail || error;
   }
 }
 
-function userMessageFor(status, dettaglio) {
+function userMessageFor(status, detail) {
   if (status === 400) return 'Codice centralina non valido. Verificare data.json.';
   if (status === 404) return 'Centralina non trovata. Verificare il codice in data.json.';
   if (status === 504) return 'Il servizio ARPA ha impiegato troppo tempo a rispondere. Riprova fra poco.';
   if (status === 502) return 'Servizio ARPA non raggiungibile. Riprova fra poco.';
   if (status === 0) return 'Nessuna connessione.';
-  return dettaglio || 'Errore di caricamento.';
+  return detail || 'Errore di caricamento.';
 }
 
 /**
- * Carica il JSON grezzo di una stazione tramite il proxy.
+ * Loads a station's raw JSON through the proxy.
  * @returns {Promise<{payload: object, info: object}>}
  */
 export async function loadStationRaw(code, { refresh = false, signal } = {}) {
   const started = performance.now();
-  const url = `/api/stazione/${encodeURIComponent(code)}${refresh ? '?refresh=1' : ''}`;
+  const url = `/api/station/${encodeURIComponent(code)}${refresh ? '?refresh=1' : ''}`;
   let res;
   try {
     res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
@@ -90,7 +90,7 @@ export async function loadStationRaw(code, { refresh = false, signal } = {}) {
   if (!res.ok) {
     let body = {};
     try { body = await res.json(); } catch { /* corpo non JSON */ }
-    throw new ApiError(res.status, userMessageFor(res.status, body.dettaglio), body.dettaglio || body.errore || '');
+    throw new ApiError(res.status, userMessageFor(res.status, body.detail), body.detail || body.error || '');
   }
   let payload;
   try {

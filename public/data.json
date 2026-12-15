@@ -1,51 +1,50 @@
 [
-
   {
-    "codice": "PIE_262",
-    "nome": "Sestriere"
+    "code": "PIE_262",
+    "name": "Sestriere"
   },
   {
-    "codice": "PIE_S3237",
-    "nome": "Sestriere Banchetta"
+    "code": "PIE_S3237",
+    "name": "Sestriere Banchetta"
   },
   {
-    "codice": "PIE_S2893",
-    "nome": "Sestriere Alpette"
+    "code": "PIE_S2893",
+    "name": "Sestriere Alpette"
   },
   {
-    "codice": "PIE_108",
-    "nome": "Monte Fraiteve"
+    "code": "PIE_108",
+    "name": "Monte Fraiteve"
   },
   {
-    "codice": "PIE_S2619",
-    "nome": "Sansicario"
+    "code": "PIE_S2619",
+    "name": "Sansicario"
   },
   {
-    "codice": "PIE_008",
-    "nome": "Lago Pilone - Sauze d'Oulx"
+    "code": "PIE_008",
+    "name": "Lago Pilone - Sauze d'Oulx"
   },
   {
-    "codice": "PIE_261",
-    "nome": "Clot Della Soma - Pragelato"
+    "code": "PIE_261",
+    "name": "Clot Della Soma - Pragelato"
   },
   {
-    "codice": "PIE_095",
-    "nome": "Pragelato Trampolino"
+    "code": "PIE_095",
+    "name": "Pragelato Trampolino"
   },
   {
-    "codice": "PIE_158",
-    "nome": "Sauze di Cesana"
+    "code": "PIE_158",
+    "name": "Sauze di Cesana"
   },
   {
-    "codice": "PIE_242",
-    "nome": "Cesana Thuras"
+    "code": "PIE_242",
+    "name": "Cesana Thuras"
   },
   {
-    "codice": "PIE_151",
-    "nome": "Gad"
+    "code": "PIE_151",
+    "name": "Gad"
   },
   {
-    "codice": "PIE_019",
-    "nome": "Le Selle - Salbertrand"
+    "code": "PIE_019",
+    "name": "Le Selle - Salbertrand"
   }
 ]

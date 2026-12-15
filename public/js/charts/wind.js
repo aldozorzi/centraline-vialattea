@@ -3,7 +3,7 @@ import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
 import { formatWall, smartHover } from '../model.js';
 import { convertWind, windUnitLabel, cardinal, isFiniteNumber } from '../units.js';
 
-export const KEY = 'vento';
+export const KEY = 'wind';
 export const TITLE = 'Vento';
 export const UNIT = 'km/h';
 
@@ -24,7 +24,7 @@ export function build(station, period, { nowMs, dark = false, windUnit = 'km/h' 
   const allFinite = [...vvC, ...vvrC].filter(isFiniteNumber);
   const y = allFinite.length ? niceYTicks(0, Math.max(...allFinite)) : niceYTicks(0, 300);
 
-  // Frecce direzionali in cima al grafico, ai campioni orari con DD valido.
+  // Directional arrows at the top of the chart, at hourly samples with a valid DD.
   const annotations = [];
   const every = DENSITY[period] ?? 4;
   vv.times.forEach((t, i) => {

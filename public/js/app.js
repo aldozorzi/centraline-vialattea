@@ -1,4 +1,4 @@
-// Applicazione: elenco a sinistra, stazione e grafici a destra.
+// Application: list on the left, station and charts on the right.
 
 import { CONFIG, prefs } from './config.js';
 import { parseStations, normalizeCode } from './stations.js';
@@ -7,19 +7,19 @@ import { computeAvailability, anyChartAvailable } from './availability.js';
 import { PERIODS, PERIOD_LABELS } from './periods.js';
 import { windUnitLabel } from './units.js';
 import { loadStationRaw, cachePeek, cacheStore, cacheInvalidate, lastFetchInfo } from './api.js';
-import { renderList } from './ui/lista.js';
-import { buildHeader, buildSummary } from './ui/dettaglio.js';
-import { skeletonDetail, errorPanel, emptyPanel, staleBanner } from './ui/stati.js';
+import { renderList } from './ui/list.js';
+import { buildHeader, buildSummary } from './ui/detail.js';
+import { skeletonDetail, errorPanel, emptyPanel, staleBanner } from './ui/states.js';
 import { h, buildDataTable, titleCase, announce } from './ui/a11y.js';
 import { renderChart, purgeChart, resizeChart } from './charts.js';
-import * as temperatura from './charts/temperatura.js';
-import * as pioggia from './charts/pioggia.js';
-import * as umidita from './charts/umidita.js';
-import * as vento from './charts/vento.js';
-import * as neve from './charts/neve.js';
+import * as temperature from './charts/temperature.js';
+import * as rain from './charts/rain.js';
+import * as humidity from './charts/humidity.js';
+import * as wind from './charts/wind.js';
+import * as snow from './charts/snow.js';
 
-// Ordine di presentazione: temperatura, neve, poi gli altri.
-const CHARTS = [temperatura, neve, pioggia, umidita, vento];
+// Presentation order: temperature, snow, then the others.
+const CHARTS = [temperature, snow, rain, humidity, wind];
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
 const els = {
@@ -90,7 +90,7 @@ function renderDebug(extra = {}) {
     for (const [key, series] of Object.entries(s.serie)) {
       lines.push(`${key}: ${series.validi} validi${series.min !== null ? `, min ${series.min}, max ${series.max}` : ''}`);
     }
-    if (s.avvisi?.length) lines.push(`Avvisi:\n- ${s.avvisi.join('\n- ')}`);
+    if (s.warnings?.length) lines.push(`Avvisi:\n- ${s.warnings.join('\n- ')}`);
   }
   if (extra.message) lines.push(extra.message);
   els.debugPanel.hidden = false;
@@ -98,7 +98,7 @@ function renderDebug(extra = {}) {
   els.debugPanel.append(h('h2', { text: 'Debug' }), h('pre', { text: lines.join('\n') }));
 }
 
-// ---------------- elenco ----------------
+// ---------------- station list ----------------
 async function loadStations() {
   let result;
   try {
@@ -133,8 +133,8 @@ async function loadStations() {
   });
 
   if (state.stations.length) {
-    const def = initial && state.stations.some((s) => s.codice === initial) ? initial : state.stations[0].codice;
-    if (!state.selectedCode || !state.stations.some((s) => s.codice === state.selectedCode)) {
+    const def = initial && state.stations.some((s) => s.code === initial) ? initial : state.stations[0].code;
+    if (!state.selectedCode || !state.stations.some((s) => s.code === state.selectedCode)) {
       selectStation(def);
     }
   } else {
@@ -164,12 +164,12 @@ function refreshListSelection() {
   });
 }
 
-// ---------------- selezione / caricamento ----------------
+// ---------------- selection / loading ----------------
 function selectStation(code) {
   const normalized = normalizeCode(code);
   if (!normalized) return;
   state.selectedCode = normalized;
-  state.focusedIndex = Math.max(0, state.stations.findIndex((s) => s.codice === normalized));
+  state.focusedIndex = Math.max(0, state.stations.findIndex((s) => s.code === normalized));
   prefs.setLastStation(normalized);
   if (location.hash !== `#${normalized}`) {
     history.replaceState(null, '', `#${normalized}`);
@@ -192,7 +192,7 @@ async function loadStation(code, { refresh = false } = {}) {
   els.detailContent.append(skeletonDetail());
   els.detailContent.setAttribute('aria-busy', 'true');
 
-  const entry = state.stations.find((s) => s.codice === code);
+  const entry = state.stations.find((s) => s.code === code);
   try {
     let payload = refresh ? null : cachePeek(code);
     if (!payload) {
@@ -204,14 +204,14 @@ async function loadStation(code, { refresh = false } = {}) {
 
     const station = normalizeStation(payload, {
       requestedCode: code,
-      fallbackName: entry?.nome || '',
+      fallbackName: entry?.name || '',
       nowMs: nowWallMs(),
     });
     state.station = station;
     state.avail = computeAvailability(station);
     state.lastFetchAt = Date.now();
     renderDetail(station, state.avail);
-    announce(`${titleCase(station.nome)} caricata`);
+    announce(`${titleCase(station.name)} caricata`);
     scheduleRefresh();
     renderDebug();
   } catch (e) {
@@ -221,7 +221,7 @@ async function loadStation(code, { refresh = false } = {}) {
     const isNetwork = e?.status === 0;
     els.detailContent.append(errorPanel({
       message: e?.message || 'Errore di caricamento.',
-      detail: isNetwork ? '' : (e?.dettaglio || ''),
+      detail: isNetwork ? '' : (e?.detail || ''),
       code,
       onRetry: () => { cacheInvalidate(code); loadStation(code, { refresh: true }); },
     }));
@@ -240,7 +240,7 @@ function scheduleRefresh() {
   }, CONFIG.refreshSeconds * 1000);
 }
 
-// ---------------- dettaglio e grafici ----------------
+// ---------------- detail and charts ----------------
 function purgeCharts() {
   state.resizeObserver?.disconnect();
   state.resizeObserver = null;
@@ -255,8 +255,8 @@ function renderDetail(station, avail) {
   const wrap = h('div');
   wrap.append(buildHeader(station, avail, { nowMs: nowWallMs() }));
 
-  if (station.freschezza?.inRitardo && station.freschezza.ultimoDato) {
-    wrap.append(staleBanner(`Ultimo dato disponibile: ${formatWall(station.freschezza.ultimoDato)}.`));
+  if (station.freshness?.stale && station.freshness.lastData) {
+    wrap.append(staleBanner(`Ultimo dato disponibile: ${formatWall(station.freshness.lastData)}.`));
   }
 
   const summaryHost = h('div', { id: 'summaryHost' });
@@ -269,7 +269,7 @@ function renderDetail(station, avail) {
   wrap.append(summaryHost);
 
   if (!anyChartAvailable(avail)) {
-    wrap.append(emptyPanel({ code: station.codice, fields: station.rawKeys }));
+    wrap.append(emptyPanel({ code: station.code, fields: station.rawKeys }));
     els.detailContent.textContent = '';
     els.detailContent.append(wrap);
     els.detailContent.setAttribute('aria-busy', 'false');
@@ -288,7 +288,7 @@ function renderDetail(station, avail) {
   els.detailContent.append(wrap);
   els.detailContent.setAttribute('aria-busy', 'false');
 
-  // Disegna dopo l'inserimento nel DOM: serve la larghezza reale del contenitore.
+  // Draw after insertion into the DOM: the real container width is needed.
   requestAnimationFrame(() => {
     for (const mod of CHARTS) {
       if (!avail[mod.KEY]?.available) continue;
@@ -336,7 +336,7 @@ export function drawChart(key, station = state.station) {
   const tableHost = document.querySelector(`[data-chart="${key}"] .chart-table-host`);
   if (tableHost) {
     tableHost.textContent = '';
-    tableHost.append(buildDataTable(`${mod.TITLE} — ${station.nome}`, chart.table));
+    tableHost.append(buildDataTable(`${mod.TITLE} — ${station.name}`, chart.table));
   }
 
   if (state.resizeObserver) state.resizeObserver.disconnect();
@@ -372,14 +372,14 @@ function buildChartCard(mod, station, { refreshSummary }) {
   }
   head.append(segment);
 
-  if (mod.KEY === 'vento') {
+  if (mod.KEY === 'wind') {
     const toggle = h('label', { class: 'wind-toggle' });
     const input = h('input', { type: 'checkbox', 'aria-label': 'Unità di misura del vento: nodi se attivo' });
     input.checked = state.windUnit === 'kts';
     input.addEventListener('change', () => {
       state.windUnit = input.checked ? 'kts' : 'km/h';
       prefs.setWindUnit(state.windUnit);
-      drawChart('vento', station);
+      drawChart('wind', station);
       refreshSummary();
     });
     toggle.append(
@@ -403,21 +403,21 @@ function buildChartCard(mod, station, { refreshSummary }) {
 
 function openExpand(mod, station) {
   const chart = drawChart(mod.KEY, station) || mod.build(station, state.periods[mod.KEY] || defaultPeriod(), chartOptions());
-  els.expandTitle.textContent = `${mod.TITLE}${chart.titleSuffix || ''} — ${station.nome}`;
+  els.expandTitle.textContent = `${mod.TITLE}${chart.titleSuffix || ''} — ${station.name}`;
   purgeChart(els.expandPlot);
   els.expandPlot.textContent = '';
   els.expandTable.textContent = '';
   els.expandTable.append(buildDataTable(els.expandTitle.textContent, chart.table));
   if (typeof els.expandDialog.showModal === 'function') els.expandDialog.showModal();
   else els.expandDialog.setAttribute('open', '');
-  // Disegno dopo l'apertura: da dialog nascosto Plotly misurerebbe una larghezza sbagliata.
+  // Draw after opening: from a hidden dialog Plotly would measure a wrong width.
   const cloned = JSON.parse(JSON.stringify(chart));
   cloned.layout.height = Math.min(window.innerHeight * 0.62, 560);
   renderChart(els.expandPlot, cloned);
   resizeChart(els.expandPlot);
 }
 
-// ---------------- eventi globali ----------------
+// ---------------- global events ----------------
 els.themeBtn.addEventListener('click', () => {
   const order = ['auto', 'chiaro', 'scuro'];
   const next = order[(order.indexOf(prefs.theme()) + 1) % order.length];
@@ -457,7 +457,7 @@ els.expandDialog.addEventListener('close', () => purgeChart(els.expandPlot));
 
 window.addEventListener('hashchange', () => {
   const code = resolveInitialCode();
-  if (code && code !== state.selectedCode && state.stations.some((s) => s.codice === code)) {
+  if (code && code !== state.selectedCode && state.stations.some((s) => s.code === code)) {
     selectStation(code);
   }
 });
@@ -469,6 +469,6 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// ---------------- avvio ----------------
+// ---------------- startup ----------------
 applyTheme();
 loadStations();

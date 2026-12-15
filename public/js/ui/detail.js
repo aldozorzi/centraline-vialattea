@@ -1,4 +1,4 @@
-// Testata della stazione, badge di disponibilità e riepilogo numerico.
+// Station header, availability badges and numeric summary.
 
 import { h, titleCase } from './a11y.js';
 import { BADGES } from '../availability.js';
@@ -6,7 +6,7 @@ import { smartTime, formatTime, formatDayMonth } from '../model.js';
 import { convertWind, windUnitLabel, cardinal, isFiniteNumber } from '../units.js';
 
 function stat(station, key) {
-  return station.statistiche?.[key] || {};
+  return station.stats?.[key] || {};
 }
 
 function lastFromSeries(station, seriesKey) {
@@ -28,7 +28,7 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
   const conv = (v) => convertWind(v, windUnit);
   const cards = [];
 
-  // Temperatura
+  // Temperature
   {
     const rows = [];
     const last = stat(station, 'T_LAST').value ?? lastFromSeries(station, 'T')?.v;
@@ -39,7 +39,7 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
     if (rows.length) cards.push({ title: 'Temperatura', rows });
   }
 
-  // Umidità
+  // Humidity
   {
     const rows = [];
     const last = stat(station, 'RH_LAST').value ?? lastFromSeries(station, 'RH')?.v;
@@ -50,7 +50,7 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
     if (rows.length) cards.push({ title: 'Umidità', rows });
   }
 
-  // Pioggia (P_3H / P_24H solo qui, mai nel grafico)
+  // Rain (P_3H / P_24H only here, never in the chart)
   {
     const rows = [];
     const defs = [
@@ -66,7 +66,7 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
     if (rows.length) cards.push({ title: 'Pioggia', rows });
   }
 
-  // Vento
+  // Wind
   {
     const rows = [];
     const vvLast = stat(station, 'VV_LAST').value ?? lastFromSeries(station, 'VV')?.v;
@@ -88,7 +88,7 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
     if (rows.length) cards.push({ title: 'Vento', rows });
   }
 
-  // Neve
+  // Snow
   {
     const rows = [];
     const hsLast = stat(station, 'HS_LAST').value ?? lastFromSeries(station, 'HS')?.v;
@@ -118,15 +118,11 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
 
 export function buildHeader(station, avail, { nowMs } = {}) {
   const wrap = h('header', { class: 'station-header' });
-  const a = station.anagrafica || {};
+  const a = station.registry || {};
 
   const titleRow = h('div', { class: 'title-row' });
-  titleRow.append(h('h2', { class: 'station-title', text: titleCase(station.nome || station.codice) }));
-  titleRow.append(h('code', { class: 'station-code-big', text: station.codice }));
-  const upstream = `https://staticm3r.arpa.piemonte.it/meteo3r_production/misure/misure_${station.codice}.json`;
-  titleRow.append(h('a', {
-    class: 'btn btn-small', href: upstream, target: '_blank', rel: 'noopener', text: 'JSON sorgente ↗',
-  }));
+  titleRow.append(h('h2', { class: 'station-title', text: titleCase(station.name || station.code) }));
+  titleRow.append(h('code', { class: 'station-code-big', text: station.code }));
   wrap.append(titleRow);
 
   const meta = [];
@@ -143,15 +139,6 @@ export function buildHeader(station, avail, { nowMs } = {}) {
     const row = h('p', { class: 'meta meta-sub' });
     row.append(h('span', { class: 'chip', text: sub.join(' · ') }));
     wrap.append(row);
-  }
-
-  if (a.NOTE_STAZ) {
-    const banner = h('div', { class: 'banner banner-info', role: 'note' });
-    banner.append(h('span', { text: a.NOTE_STAZ }));
-    const close = h('button', { class: 'banner-close', type: 'button', 'aria-label': 'Chiudi nota', text: '✕' });
-    close.addEventListener('click', () => banner.remove());
-    banner.append(close);
-    wrap.append(banner);
   }
 
   const row = h('div', { class: 'header-row' });
@@ -171,13 +158,13 @@ export function buildHeader(station, avail, { nowMs } = {}) {
   }
   row.append(badges);
 
-  const f = station.freschezza || {};
-  if (f.ultimoDato) {
-    const freshText = f.inRitardo
-      ? `Ultimo dato: ${formatTime(f.ultimoDato)} del ${formatDayMonth(f.ultimoDato)}`
-      : `Aggiornato alle ${formatTime(f.ultimoDato)}`;
+  const f = station.freshness || {};
+  if (f.lastData) {
+    const freshText = f.stale
+      ? `Ultimo dato: ${formatTime(f.lastData)} del ${formatDayMonth(f.lastData)}`
+      : `Aggiornato alle ${formatTime(f.lastData)}`;
     row.append(h('span', {
-      class: `freshness${f.inRitardo ? ' stale' : ''}`, role: 'status', text: freshText,
+      class: `freshness${f.stale ? ' stale' : ''}`, role: 'status', text: freshText,
     }));
   }
   wrap.append(row);

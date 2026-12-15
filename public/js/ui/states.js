@@ -1,4 +1,4 @@
-// Stati dell'interfaccia: caricamento, vuoto, errore.
+// UI states: loading, empty, error.
 
 import { h } from './a11y.js';
 

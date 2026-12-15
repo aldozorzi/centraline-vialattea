@@ -1,4 +1,4 @@
-// Helper DOM e tabelle dati alternative ai grafici (accessibilità).
+// DOM helpers and data tables as chart alternatives (accessibility).
 
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -16,7 +16,7 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-/** Tabella dati del grafico, sempre presente nel DOM (collassata in <details>). */
+/** Chart data table, always present in the DOM (collapsed in a <details>). */
 export function buildDataTable(title, table) {
   const details = h('details', { class: 'data-table' });
   details.append(h('summary', { text: 'Mostra tabella dati' }));

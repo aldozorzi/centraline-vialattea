@@ -1,4 +1,4 @@
-// Disponibilità dei grafici, decisa sui dati (mai sul campo TIPO né sulla presenza della chiave).
+// Chart availability, decided from the data (never from the TIPO field or key presence).
 
 import { isFiniteNumber } from './units.js';
 
@@ -9,7 +9,7 @@ export function seriesAvailable(series) {
   return Boolean(series) && series.validi >= 2;
 }
 
-/** Campioni al minuto 00 di una serie (per la pioggia oraria). */
+/** Samples at minute 00 of a series (for hourly rain). */
 export function hourlyPoints(series) {
   if (!series) return [];
   const out = [];
@@ -26,31 +26,31 @@ export function hourlyValidCount(series) {
 export function computeAvailability(station) {
   const s = station?.serie || {};
 
-  const temperatura = seriesAvailable(s.T)
+  const temperature = seriesAvailable(s.T)
     ? ok() : no('Serie temperatura assente o senza dati.');
 
   const hourly = hourlyValidCount(s.P_1H);
-  const pioggia = hourly >= 2 || seriesAvailable(s.P_1H)
+  const rain = hourly >= 2 || seriesAvailable(s.P_1H)
     ? ok() : no('Nessun campione di pioggia oraria.');
 
-  const umidita = seriesAvailable(s.RH)
+  const humidity = seriesAvailable(s.RH)
     ? ok() : no('Serie umidità assente o senza dati.');
 
-  const vento = seriesAvailable(s.VV) || seriesAvailable(s.VVR)
+  const wind = seriesAvailable(s.VV) || seriesAvailable(s.VVR)
     ? ok() : no('Nessun dato di vento o raffica.');
 
-  const neve = seriesAvailable(s.HS) || seriesAvailable(s.HS_V)
+  const snow = seriesAvailable(s.HS) || seriesAvailable(s.HS_V)
     ? ok() : no('Nessun dato di neve al suolo.');
 
-  return { temperatura, pioggia, umidita, vento, neve };
+  return { temperature, rain, humidity, wind, snow };
 }
 
 export const BADGES = [
-  { key: 'temperatura', label: 'T', name: 'Temperatura' },
-  { key: 'umidita', label: 'RH', name: 'Umidità relativa' },
-  { key: 'pioggia', label: 'P', name: 'Pioggia' },
-  { key: 'vento', label: 'V', name: 'Vento e raffiche' },
-  { key: 'neve', label: 'N', name: 'Neve al suolo' },
+  { key: 'temperature', label: 'T', name: 'Temperatura' },
+  { key: 'humidity', label: 'RH', name: 'Umidità relativa' },
+  { key: 'rain', label: 'P', name: 'Pioggia' },
+  { key: 'wind', label: 'V', name: 'Vento e raffiche' },
+  { key: 'snow', label: 'N', name: 'Neve al suolo' },
 ];
 
 export function anyChartAvailable(avail) {

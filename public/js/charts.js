@@ -1,4 +1,4 @@
-// Base comune dei grafici Plotly (parità con l'app ufficiale, correzioni del §8.9).
+// Shared Plotly chart base (parity with the official app, corrections from §8.9).
 
 import { midnightLines } from './periods.js';
 import { smartHover } from './model.js';

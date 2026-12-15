@@ -1,8 +1,8 @@
-// Lettura e validazione di data.json: un semplice elenco di { codice, nome }.
+// Reading and validating data.json: a simple list of { code, name }.
 
 export const CODE_RE = /^[A-Za-z]{2,4}_[A-Za-z0-9]{1,10}$/;
 
-/** "261" -> "PIE_261"; "pie_261" -> "PIE_261". Null se non valido. */
+/** "261" -> "PIE_261"; "pie_261" -> "PIE_261". Null if invalid. */
 export function normalizeCode(raw) {
   if (typeof raw !== 'string') return null;
   let code = raw.trim().toUpperCase();
@@ -22,8 +22,8 @@ function errorWithPosition(text, err) {
 }
 
 /**
- * @param {string} text contenuto di data.json
- * @returns {{stations: Array<{codice:string, nome:string}>, warnings: string[], skipped: number, error: string|null}}
+ * @param {string} text contents of data.json
+ * @returns {{stations: Array<{code:string, name:string}>, warnings: string[], skipped: number, error: string|null}}
  */
 export function parseStations(text) {
   let data;
@@ -44,7 +44,7 @@ export function validateStationEntries(data) {
   const seen = new Set();
   let skipped = 0;
   data.forEach((entry, i) => {
-    const code = entry && typeof entry === 'object' ? normalizeCode(entry.codice) : null;
+    const code = entry && typeof entry === 'object' ? normalizeCode(entry.code) : null;
     if (!code) {
       skipped += 1;
       warnings.push(`Voce ${i + 1} ignorata: codice mancante o non valido.`);
@@ -56,8 +56,8 @@ export function validateStationEntries(data) {
       return;
     }
     seen.add(code);
-    const nome = typeof entry.nome === 'string' && entry.nome.trim() ? entry.nome.trim() : code;
-    stations.push({ codice: code, nome });
+    const name = typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : code;
+    stations.push({ code, name });
   });
   return { stations, warnings, skipped, error: null };
 }

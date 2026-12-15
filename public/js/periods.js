@@ -1,4 +1,4 @@
-// Periodi Tutto / 48h / 24h, tick dell'asse X e tick "tondi" dell'asse Y.
+// Tutto / 48h / 24h periods, X-axis ticks and "round" Y-axis ticks.
 
 import { startOfDayWall, floorHourWall, formatDayMonth } from './model.js';
 
@@ -8,9 +8,9 @@ export const PERIOD_LABELS = { tutto: 'Tutto', 48: '48h', 24: '24h' };
 const HOUR = 3600000;
 
 /**
- * Finestra temporale di un preset.
- * "tutto" = da mezzanotte del giorno del primo dato del file a domani 00:00,
- * con tick ogni 12 ore alle 00 e alle 12.
+ * Time window of a preset.
+ * "tutto" = from midnight of the file's first-data day to tomorrow 00:00,
+ * with ticks every 12 hours at 00 and 12.
  */
 export function windowFor(period, firstMs, nowMs) {
   const end = startOfDayWall(nowMs) + 86400000;
@@ -52,7 +52,7 @@ export function tickTextFor(ticks, period, nowMs) {
   });
 }
 
-/** Mezzanotte dei giorni visibili, per le linee verticali tratteggiate. */
+/** Midnights of the visible days, for the dashed vertical lines. */
 export function midnightLines(ticks) {
   return ticks.filter((t) => new Date(t).getUTCHours() === 0 && new Date(t).getUTCMinutes() === 0);
 }
@@ -72,7 +72,7 @@ const STEP_TABLE = [
 function round10(n) { return Math.round(n * 1e10) / 1e10; }
 
 /**
- * Tick tondi per un intervallo [min, max].
+ * Round ticks for an interval [min, max].
  * @returns {{ticks:number[], texts:string[], range:[number, number]}}
  */
 export function niceYTicks(min, max) {
@@ -97,7 +97,7 @@ function tickLabel(v, dec) {
   return dec === 0 ? text : String(Number(text));
 }
 
-/** Intervallo Y da una lista di valori, con minimo garantito. */
+/** Y range from a list of values, with a guaranteed minimum. */
 export function yRangeFor(values, { minValue = null, minSpanTop = null } = {}) {
   const finite = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
   if (!finite.length) {

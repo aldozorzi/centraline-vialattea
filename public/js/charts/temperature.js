@@ -2,7 +2,7 @@ import { baseLayout, midnightShapes, themeColors, xs, xDate, hoverFor } from '..
 import { tickValsFor, tickTextFor, yRangeFor } from '../periods.js';
 import { formatWall } from '../model.js';
 
-export const KEY = 'temperatura';
+export const KEY = 'temperature';
 export const TITLE = 'Temperatura';
 export const UNIT = '°C';
 

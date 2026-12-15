@@ -3,7 +3,7 @@ import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
 import { formatWall, smartHover } from '../model.js';
 import { isFiniteNumber } from '../units.js';
 
-export const KEY = 'neve';
+export const KEY = 'snow';
 export const TITLE = 'Neve al suolo';
 export const UNIT = 'cm';
 

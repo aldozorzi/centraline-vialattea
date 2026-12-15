@@ -1,4 +1,4 @@
-// Configurazione del proxy. L'host upstream è cablato qui: data.json non può cambiarlo.
+// Proxy configuration. The upstream host is hard-coded here: data.json cannot change it.
 export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: Number(process.env.PORT || 8080),
@@ -12,7 +12,7 @@ export const config = {
 
 export const CODE_RE = /^[A-Za-z]{2,4}_[A-Za-z0-9]{1,10}$/;
 
-/** "261" -> "PIE_261"; "pie_261" -> "PIE_261". Restituisce null se il codice è invalido. */
+/** "261" -> "PIE_261"; "pie_261" -> "PIE_261". Returns null if the code is invalid. */
 export function normalizeCode(raw) {
   if (typeof raw !== 'string') return null;
   let code = raw.trim().toUpperCase();

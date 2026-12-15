@@ -54,11 +54,11 @@ Attualmente le voci sono 12, in quest'ordine:
 11. `PIE_151` — Gad
 12. `PIE_019` — Le Selle - Salbertrand
 
-Formato di una voce: `{ "codice": "PIE_261", "nome": "Clot Della Soma" }`.
+Formato di una voce: `{ "code": "PIE_261", "name": "Clot Della Soma" }`.
 
-- `codice` (obbligatorio): il codice della stazione, es. `PIE_261`. Si può scrivere
+- `code` (obbligatorio): il codice della stazione, es. `PIE_261`. Si può scrivere
   anche solo `261` (viene aggiunto `PIE_`).
-- `nome` (opzionale): etichetta mostrata in colonna; se manca, si usa il nome
+- `name` (opzionale): etichetta mostrata in colonna; se manca, si usa il nome
   presente nel file ARPA.
 - L'ordine delle voci nell'array è l'ordine mostrato in colonna.
 
@@ -116,7 +116,7 @@ Nessuna chiamata di rete reale nei test.
 ```
 api/index.js            entrypoint Vercel (esporta l'app Express come funzione)
 vercel.json             rewrite /api, output statico public/, region fra1
-server/                 Express: static + proxy /api/stazione/:code (cache 30 min)
+server/                 Express: static + proxy /api/station/:code (cache 30 min)
 public/
   data.json             solo l'elenco delle centraline scelte
   index.html
@@ -127,7 +127,7 @@ public/
     api.js stations.js model.js availability.js periods.js units.js config.js
     charts.js           base Plotly comune
     charts/             un modulo per grafico
-    ui/                 lista, dettaglio (testata+riepilogo), stati, a11y/tabelle
+    ui/                 list, detail (testata+riepilogo), states, a11y/tabelle
 test/                   fixture reali + sintetiche, unit e integration test
 ```
 
