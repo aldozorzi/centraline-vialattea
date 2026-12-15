@@ -592,7 +592,7 @@ scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ Meteo 3R · Centraline                    [tema] [info]          │
+│ Centraline Vialattea                     [tema] [info]          │
 ├──────────────────────┬─────────────────────────────────────────────────────┤
 │ 2 centraline         │  CLOT DELLA SOMA                     PIE_261  [↗]   │
 │                      │  Pragelato (TO) · 2150 m · bacino PELLICE            │
