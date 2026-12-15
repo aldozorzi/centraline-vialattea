@@ -58,7 +58,7 @@ gli altri grafici. Ogni grafico ha il pulsante "espandi" e la tabella dati.
 npm test
 ```
 
-25 test: modello dati, periodi/tick, unità, validazione di `data.json`, disponibilità
+26 test: modello dati, periodi/tick, unità, validazione di `data.json`, disponibilità
 sui file reali `PIE_261`/`PIE_262` e su fixture sintetiche, proxy Express con upstream
 di prova (200/404/502/504, cache HIT, refresh, codice invalido). Nessuna chiamata di
 rete reale nei test.
@@ -66,9 +66,11 @@ rete reale nei test.
 ## Struttura
 
 ```
-data.json               solo l'elenco delle centraline scelte
+api/index.js            entrypoint Vercel (esporta l'app Express come funzione)
+vercel.json             rewrite /api, output statico public/, region fra1
 server/                 Express: static + proxy /api/stazione/:code + cache 30 min
 public/
+  data.json             solo l'elenco delle centraline scelte
   index.html
   assets/styles.css
   assets/vendor/        Plotly basic locale (niente CDN)

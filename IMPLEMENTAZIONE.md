@@ -315,13 +315,16 @@ problemi di policy. La cache è solo un'accelerazione, non una modalità offline
 ```
 progetto/
 ├─ IMPLEMENTAZIONE.md           ← questo documento
-├─ data.json                    ← solo l'elenco delle centraline scelte
+├─ vercel.json                    ← deploy Vercel (rewrite /api, outputDirectory)
+├─ api/
+│  └─ index.js                   ← entrypoint serverless: esporta l'app Express
 ├─ package.json
 ├─ server/
 │  ├─ server.js                 ← static + API + cache + config
 │  ├─ upstream.js               ← fetch, validazione codice, timeout
 │  └─ cache.js                  ← TTL, ETag, Last-Modified
 ├─ public/
+│  ├─ data.json                  ← solo l'elenco delle centraline scelte
 │  ├─ index.html
 │  ├─ assets/
 │  │  ├─ styles.css
@@ -352,8 +355,9 @@ progetto/
    └─ *.test.js
 ```
 
-`data.json` sta alla radice perché è il file che l'utente modifica; il server lo espone
-su `/data.json` e non lo copia in `public/`.
+`data.json` sta in `public/` perché è il file che l'utente modifica ed è servito
+staticamente su `/data.json` (in locale da Express, su Vercel dalla CDN); il server
+locale lo rilegge a ogni richiesta, così le modifiche si vedono subito.
 
 ### 4.4 Avvio e configurazione
 

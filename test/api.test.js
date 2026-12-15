@@ -72,6 +72,7 @@ test('GET /api/stazione/PIE_261 -> 200, poi cache HIT', async () => {
   const r1 = await fetch(`${base}/api/stazione/PIE_261`);
   assert.equal(r1.status, 200);
   assert.equal(r1.headers.get('x-cache'), 'MISS');
+  assert.match(r1.headers.get('cache-control') || '', /s-maxage=1800/, 'cache edge 30 minuti');
   assert.match(r1.headers.get('x-upstream-url') || '', /misure_PIE_261\.json/);
   const j1 = await r1.json();
   assert.equal(j1.ANAGRAFICA.DENOMINAZIONE, 'Clot Della Soma');

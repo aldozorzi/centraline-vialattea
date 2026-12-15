@@ -7,7 +7,9 @@ import { fetchStation, UpstreamError } from './upstream.js';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(rootDir, 'public');
-const dataJsonPath = join(rootDir, 'data.json');
+// data.json vive in public/: su Vercel viene servito statico dalla CDN a /data.json,
+// in locale lo serve questa route rileggendo il file a ogni richiesta.
+const dataJsonPath = join(publicDir, 'data.json');
 
 export function createApp() {
   const app = express();
@@ -40,7 +42,13 @@ export function createApp() {
       res.setHeader('X-Cache', result.cache);
       res.setHeader('X-Upstream-Url', result.upstreamUrl);
       res.setHeader('X-Response-Ms', String(Date.now() - started));
-      res.setHeader('Cache-Control', 'private, max-age=60');
+      // Cache edge 30 minuti per centralina (utile soprattutto sulle funzioni
+      // serverless, dove la cache in memoria è effimera). Con ?refresh=1 niente cache.
+      if (req.query.refresh === '1') {
+        res.setHeader('Cache-Control', 'private, no-store');
+      } else {
+        res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=300');
+      }
       res.json(result.json);
     } catch (e) {
       if (e instanceof UpstreamError) {
