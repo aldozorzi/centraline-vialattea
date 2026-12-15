@@ -34,7 +34,7 @@ npm start     # poi apri http://127.0.0.1:8080/
   presente nel file ARPA.
 
 Per aggiungere una centralina: aggiungi un oggetto all'array, salva, ricarica la
-pagina (o premi "Ricarica elenco"). Non serve sapere quali sensori ha: i grafici
+pagina. Non serve sapere quali sensori ha: i grafici
 disponibili sono calcolati dai dati al momento del click (serie assenti o tutte
 nulle → grafico nascosto e badge grigio in testata).
 

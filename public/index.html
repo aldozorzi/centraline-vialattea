@@ -19,7 +19,6 @@
     <h1 class="app-title">Meteo 3R · Centraline</h1>
     <div class="topbar-actions">
       <button id="themeBtn" class="btn" type="button" title="Tema chiaro/scuro">Tema</button>
-      <button id="refreshBtn" class="btn" type="button" title="Ricarica i dati della centralina selezionata">Aggiorna</button>
       <button id="infoBtn" class="btn" type="button">Informazioni</button>
     </div>
   </header>
@@ -28,7 +27,6 @@
     <aside id="sidebar" aria-label="Elenco centraline">
       <button id="closeSidebarBtn" class="btn btn-block sidebar-close" type="button">Chiudi elenco</button>
       <div id="listContainer"></div>
-      <button id="reloadListBtn" class="btn btn-block" type="button">Ricarica elenco</button>
     </aside>
     <div id="sidebarScrim" hidden></div>
 
@@ -44,14 +42,12 @@
 
   <dialog id="infoDialog" aria-labelledby="infoTitle">
     <h2 id="infoTitle">Informazioni</h2>
-    <p>Visualizzatore delle centraline Meteo 3R: elenco a sinistra, dati e grafici a destra, senza mappa.</p>
-    <ul>
-      <li>Fonte dei dati: ARPA Piemonte, servizio Meteo 3R (file JSON per stazione).</li>
-      <li>I dati sono automatici e non validati: possono contenere anomalie.</li>
-      <li>L'elenco delle centraline monitorate si modifica in <code>data.json</code>.</li>
-      <li>Aggiornamento automatico ogni 30 minuti, solo per la centralina selezionata (cache per centralina: 30 minuti).</li>
-    </ul>
-    <p><a href="https://www.meteo3r.it/app/public/" target="_blank" rel="noopener">Meteo 3R ufficiale ↗</a></p>
+    <p>Visualizzatore delle centraline Meteo 3R della Vialattea.</p>
+    <p>
+      Fonte dei dati: ARPA Piemonte, servizio Meteo 3R.<br>
+      I dati sono automatici e non validati: possono contenere anomalie.<br>
+      Aggiornamento automatico ogni 30 minuti.
+    </p>
     <form method="dialog"><button class="btn btn-primary">Chiudi</button></form>
   </dialog>
 

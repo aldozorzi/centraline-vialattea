@@ -425,7 +425,7 @@ modificarle per aggiungere una stazione.
 1. Prendi il codice dall'URL del file: `misure_PIE_261.json` → `PIE_261`
    (oppure `261`).
 2. Aggiungi `{ "codice": "PIE_261", "nome": "Clot Della Soma" }` all'array.
-3. Salva e ricarica la pagina (o usa "Ricarica elenco").
+3. Salva e ricarica la pagina.
 
 Non serve sapere in anticipo quali sensori abbia la stazione: la disponibilità si
 calcola al click.
@@ -546,7 +546,7 @@ solo i valori finiti.
 | Client, `sessionStorage` | 1800 s (30 min), solo le stazioni dell'elenco, chiave `meteo3r.cache.{codice}` |
 | Client, memoria | stessa durata, sopravvive ai cambi stazione nella stessa sessione |
 | Refresh | solo stazione attiva, ogni 1800 s (`config.js`), sospeso con tab nascosta |
-| Manuale | "Aggiorna" invalida cache client e server (`?refresh=1`) e rifà la richiesta |
+| Manuale | nessun pulsante dedicato: i dati vengono dalla cache (30 min); il bypass resta possibile solo via `?refresh=1` lato API/debug |
 
 L'upstream si aggiorna circa ogni 5 minuti (l'header `Last-Modified` di un dato delle
 09:30 era 09:35). Un polling di 1800 s è adeguato: i dati mostrati possono avere fino a 30 minuti; polling più aggressivo è inutile e
@@ -588,7 +588,7 @@ scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ Meteo 3R · Centraline                    [tema] [aggiorna] [info]          │
+│ Meteo 3R · Centraline                    [tema] [info]          │
 ├──────────────────────┬─────────────────────────────────────────────────────┤
 │ 2 centraline         │  CLOT DELLA SOMA                     PIE_261  [↗]   │
 │                      │  Pragelato (TO) · 2150 m · bacino PELLICE            │
@@ -691,7 +691,6 @@ Struttura uniforme:
 ### 7.6 Controlli globali
 
 - Tema chiaro/scuro (default: preferenza di sistema), persistito.
-- "Aggiorna" manuale.
 - "Informazioni": fonte, disclaimer, versione, data di costruzione, link al progetto.
 
 ### 7.7 Responsive

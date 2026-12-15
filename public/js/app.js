@@ -29,14 +29,12 @@ const els = {
   menuBtn: document.getElementById('menuBtn'),
   scrim: document.getElementById('sidebarScrim'),
   themeBtn: document.getElementById('themeBtn'),
-  refreshBtn: document.getElementById('refreshBtn'),
   infoBtn: document.getElementById('infoBtn'),
   infoDialog: document.getElementById('infoDialog'),
   expandDialog: document.getElementById('expandDialog'),
   expandTitle: document.getElementById('expandTitle'),
   expandPlot: document.getElementById('expandPlot'),
   expandTable: document.getElementById('expandTable'),
-  reloadListBtn: document.getElementById('reloadListBtn'),
   debugPanel: document.getElementById('debugPanel'),
 };
 
@@ -420,12 +418,6 @@ function openExpand(mod, station) {
 }
 
 // ---------------- eventi globali ----------------
-els.refreshBtn.addEventListener('click', () => {
-  if (!state.selectedCode) return;
-  cacheInvalidate(state.selectedCode);
-  loadStation(state.selectedCode, { refresh: true });
-});
-
 els.themeBtn.addEventListener('click', () => {
   const order = ['auto', 'chiaro', 'scuro'];
   const next = order[(order.indexOf(prefs.theme()) + 1) % order.length];
@@ -440,8 +432,6 @@ els.infoBtn.addEventListener('click', () => {
   if (typeof els.infoDialog.showModal === 'function') els.infoDialog.showModal();
   else els.infoDialog.setAttribute('open', '');
 });
-
-els.reloadListBtn.addEventListener('click', loadStations);
 
 document.getElementById('closeSidebarBtn')?.addEventListener('click', () => {
   document.body.classList.remove('sidebar-open');
