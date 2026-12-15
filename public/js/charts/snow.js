@@ -1,5 +1,5 @@
 import { baseLayout, midnightShapes, themeColors, xs, hoverFor } from '../charts.js';
-import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
+import { tickValsFor, tickTextFor, niceYTicks, inWindow } from '../periods.js';
 import { formatWall, smartHover } from '../model.js';
 import { isFiniteNumber } from '../units.js';
 
@@ -9,7 +9,9 @@ export const UNIT = 'cm';
 
 export function build(station, period, { nowMs, dark = false } = {}) {
   const colors = themeColors(dark);
-  const hs = station.serie.HS;
+  const hs = inWindow(station.serie.HS, period, station.primoIstante, nowMs);
+  // Validated snow has its own (daily) time axis starting earlier than the
+  // main series: leave it unfiltered; the X range clips it to the window.
   const hv = station.serie.HS_V;
 
   const ticks = tickValsFor(period, station.primoIstante, nowMs);

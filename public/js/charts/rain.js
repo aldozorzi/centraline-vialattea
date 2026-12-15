@@ -1,5 +1,5 @@
 import { baseLayout, midnightShapes, themeColors, xs, hoverFor } from '../charts.js';
-import { tickValsFor, tickTextFor, windowFor, niceYTicks } from '../periods.js';
+import { tickValsFor, tickTextFor, windowFor, niceYTicks, inWindow } from '../periods.js';
 import { formatWall, smartHover } from '../model.js';
 import { hourlyPoints, hourlyValidCount } from '../availability.js';
 import { isFiniteNumber } from '../units.js';
@@ -22,7 +22,7 @@ export function cumulativeFor(points, startMs) {
 
 export function build(station, period, { nowMs, dark = false } = {}) {
   const colors = themeColors(dark);
-  const s = station.serie.P_1H;
+  const s = inWindow(station.serie.P_1H, period, station.primoIstante, nowMs);
   const warnings = [...(station.warnings || [])];
 
   let points = hourlyPoints(s);

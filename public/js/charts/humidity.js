@@ -1,5 +1,5 @@
 import { baseLayout, midnightShapes, themeColors, xs, hoverFor } from '../charts.js';
-import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
+import { tickValsFor, tickTextFor, niceYTicks, inWindow } from '../periods.js';
 import { formatWall } from '../model.js';
 import { isFiniteNumber } from '../units.js';
 
@@ -12,7 +12,7 @@ const COLOR = '#007C91';
 
 export function build(station, period, { nowMs, dark = false } = {}) {
   const colors = themeColors(dark);
-  const s = station.serie.RH;
+  const s = inWindow(station.serie.RH, period, station.primoIstante, nowMs);
   const ticks = tickValsFor(period, station.primoIstante, nowMs);
   const finite = s.values.filter(isFiniteNumber);
   const y = finite.length ? niceYTicks(Math.min(...finite), Math.max(...finite)) : niceYTicks(0, 100);

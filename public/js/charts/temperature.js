@@ -1,5 +1,5 @@
 import { baseLayout, midnightShapes, themeColors, xs, xDate, hoverFor } from '../charts.js';
-import { tickValsFor, tickTextFor, yRangeFor } from '../periods.js';
+import { tickValsFor, tickTextFor, yRangeFor, inWindow } from '../periods.js';
 import { formatWall } from '../model.js';
 
 export const KEY = 'temperature';
@@ -8,7 +8,7 @@ export const UNIT = '°C';
 
 export function build(station, period, { nowMs, dark = false } = {}) {
   const colors = themeColors(dark);
-  const s = station.serie.T;
+  const s = inWindow(station.serie.T, period, station.primoIstante, nowMs);
   const ticks = tickValsFor(period, station.primoIstante, nowMs);
   const y = yRangeFor(s.values, {});
   const shapes = [

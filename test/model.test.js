@@ -9,7 +9,7 @@ import {
 } from '../public/js/model.js';
 import { computeAvailability } from '../public/js/availability.js';
 import { kmhToKts, convertWind, cardinal } from '../public/js/units.js';
-import { tickValsFor, tickTextFor, niceYTicks, windowFor } from '../public/js/periods.js';
+import { tickValsFor, tickTextFor, niceYTicks, windowFor, inWindow } from '../public/js/periods.js';
 import { cumulativeFor } from '../public/js/charts/rain.js';
 import { normalizeCode, parseStations, validateStationEntries } from '../public/js/stations.js';
 import * as windChart from '../public/js/charts/wind.js';
@@ -70,11 +70,13 @@ test('cardinal: 16 sectors', () => {
 test('Tutto/48h/24h ticks and texts', () => {
   const first = parseWallClock('2026-12-11 23:00');
   const tutto = tickValsFor('tutto', first, NOW);
-  assert.equal(tutto[0], Date.UTC(2026, 11, 11, 0), 'Tutto parte da mezzanotte del primo giorno');
+  assert.equal(tutto[0], Date.UTC(2026, 11, 12, 0), 'Tutto starts at the first complete midnight (partial first day dropped)');
   assert.ok(tutto.every((t) => new Date(t).getUTCHours() === 0 || new Date(t).getUTCHours() === 12), 'tick solo alle 00 e alle 12');
   assert.equal(tutto[tutto.length - 1], Date.UTC(2026, 11, 15, 12));
-  assert.equal(tickTextFor(tutto, 'tutto', NOW)[0], '0<br>11/12');
+  assert.equal(tickTextFor(tutto, 'tutto', NOW)[0], '0<br>12/12');
   assert.equal(tickTextFor(tutto, 'tutto', NOW)[1], '12');
+  // A file starting exactly at midnight keeps that midnight.
+  assert.equal(tickValsFor('tutto', Date.UTC(2026, 11, 11, 0), NOW)[0], Date.UTC(2026, 11, 11, 0));
 
   const h48 = tickValsFor('48', first, NOW);
   assert.equal(h48[0], Date.UTC(2026, 11, 13, 9));
@@ -93,6 +95,20 @@ test('Tutto/48h/24h ticks and texts', () => {
 
   const win = windowFor('tutto', first, NOW);
   assert.equal(win.end, startOfDayWall(NOW) + 86400000);
+});
+
+test('inWindow: Tutto drops the partial first day, other periods keep the series', () => {
+  const series = {
+    times: [Date.UTC(2026, 11, 11, 23), Date.UTC(2026, 11, 11, 23, 30), Date.UTC(2026, 11, 12, 0), Date.UTC(2026, 11, 12, 0, 30)],
+    values: [1, 2, 3, null],
+    validi: 3,
+  };
+  const first = series.times[0];
+  const sliced = inWindow(series, 'tutto', first, NOW);
+  assert.deepEqual(sliced.times, [Date.UTC(2026, 11, 12, 0), Date.UTC(2026, 11, 12, 0, 30)]);
+  assert.deepEqual(sliced.values, [3, null]);
+  assert.equal(sliced.validi, 1);
+  assert.equal(inWindow(series, '24', first, NOW), series);
 });
 
 test('round Y ticks', () => {

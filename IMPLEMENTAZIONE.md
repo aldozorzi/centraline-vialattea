@@ -852,8 +852,9 @@ Frecce direzionali:
   fascia riservata sopra i dati (asse Y esteso del 24%): niente annotazioni con offset
   in pixel (altezze diverse a seconda della direzione, come nell'app ufficiale),
   niente marker triangolari quantizzati a 90° (punta disallineata dal vettore) e
-  niente taglio al bordo superiore; la conversione pixel→dati usa le dimensioni del
-  contenitore passate al builder del grafico vento;
+  niente taglio al bordo superiore; la lunghezza è adattiva alla larghezza del
+  grafico (su mobile ~8 px totali, su desktop ~14 px) e la conversione pixel→dati
+  usa le dimensioni del contenitore passate al builder del grafico vento;
 - colore arancione per il vento; le raffiche restano solo nei tooltip;
 - se `DD` è assente ma `VV` c'è, il grafico resta, senza frecce.
 
@@ -892,16 +893,18 @@ Tooltip: `Neve: 27 cm` / `Validata: 26 cm` + data smart.
 
 | Preset | Inizio | Fine | Passo tick | Formato etichette |
 |--------|--------|------|------------|-------------------|
-| Tutto | mezzanotte del giorno del primo dato del file | domani 00:00 | 12 h | `00`/`12`, a mezzanotte `0` + Oggi/Ieri/gg/mm |
+| Tutto | prima mezzanotte completa dal primo dato del file (primo giorno parziale escluso) | domani 00:00 | 12 h | `00`/`12`, a mezzanotte `0` + Oggi/Ieri/gg/mm |
 | 48h | adesso − 48 h (minuti azzerati) | domani 00:00 | 6 h | ore `HH`, prima `HH` + gg/mm |
 | 24h | adesso − 24 h (minuti azzerati) | domani 00:00 | 4 h | ore `HH`, prima `HH` + Ieri |
 
 - Intervallo X: dal primo all'ultimo tick generato, non dagli istanti "adesso".
 - A mezzanotte l'etichetta è `0` su due righe con Oggi / Ieri / `gg/mm`.
 - Le linee verticali tratteggiate sono a mezzanotte dei giorni visibili.
-- **"Tutto" parte da mezzanotte:** l'intervallo X inizia a 00:00 del giorno del primo
-  dato nel file e i tick sono alle 00 e alle 12. Nessun dato viene tagliato; può
-  esserci spazio vuoto prima del primo campione se il file non inizia a mezzanotte.
+- **"Tutto" parte da mezzanotte completa:** l'intervallo X inizia alla prima 00:00
+  successiva al primo campione del file e i tick sono alle 00 e alle 12. I campioni
+  del primo giorno parziale (tipicamente le 23:00 e le 23:30 del giorno iniziale)
+  vengono esclusi dai grafici in "Tutto" (filtro `inWindow` in `periods.js`), così
+  non compaiono né vuoti iniziali né l'ora 23 isolata in testa al grafico.
 - Cambiare periodo non ricarica la stazione: aggiorna solo tick, range X e (per la
   pioggia) la cumulata. L'asse Y resta stabile per confrontare i periodi; fa eccezione
   l'asse destro della cumulata, che si ricalcola.

@@ -9,8 +9,9 @@ const HOUR = 3600000;
 
 /**
  * Time window of a preset.
- * "tutto" = from midnight of the file's first-data day to tomorrow 00:00,
- * with ticks every 12 hours at 00 and 12.
+ * "tutto" = from the first complete midnight at or after the file's first
+ * sample (a partial first day, e.g. the 23:00 hour, is excluded) to tomorrow
+ * 00:00, with ticks every 12 hours at 00 and 12.
  */
 export function windowFor(period, firstMs, nowMs) {
   const end = startOfDayWall(nowMs) + 86400000;
@@ -22,8 +23,35 @@ export function windowFor(period, firstMs, nowMs) {
     const start = floorHourWall(nowMs - 24 * HOUR);
     return { start, end, stepMs: 4 * HOUR };
   }
-  const start = firstMs !== null && firstMs !== undefined ? startOfDayWall(firstMs) : startOfDayWall(nowMs);
+  let start = startOfDayWall(nowMs);
+  if (firstMs !== null && firstMs !== undefined) {
+    start = startOfDayWall(firstMs);
+    if (firstMs > start) start += 86400000; // skip the partial first day
+  }
   return { start, end, stepMs: 12 * HOUR };
+}
+
+/**
+ * For "tutto", drop samples before the window start (the partial first day).
+ * For other periods the series is returned unchanged (the X range clips the view).
+ */
+export function inWindow(series, period, firstMs, nowMs) {
+  if (!series || period !== 'tutto') return series;
+  const { start } = windowFor(period, firstMs, nowMs);
+  const times = [];
+  const values = [];
+  series.times.forEach((t, i) => {
+    if (t >= start) {
+      times.push(t);
+      values.push(series.values[i]);
+    }
+  });
+  return {
+    ...series,
+    times,
+    values,
+    validi: values.filter((v) => typeof v === 'number' && Number.isFinite(v)).length,
+  };
 }
 
 export function tickValsFor(period, firstMs, nowMs) {

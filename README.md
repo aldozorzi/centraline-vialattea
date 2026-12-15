@@ -81,8 +81,9 @@ Per ogni stazione sono mostrati, in quest'ordine, i grafici disponibili tra:
 
 Ogni grafico ha i selettori **Tutto / 48h / 24h**, indipendenti l'uno dall'altro:
 
-- **Tutto** parte da mezzanotte del giorno del primo dato nel file, con tick alle
-  00 e alle 12 (il file copre circa 3,5 giorni);
+- **Tutto** parte dalla prima mezzanotte completa (i campioni delle 23:00/23:30 del
+  primo giorno nel file vengono esclusi), con tick alle 00 e alle 12 (il file copre
+  circa 3,5 giorni);
 - **48h / 24h** rispetto all'ora attuale italiana.
 
 L'ultimo periodo usato diventa il default per gli altri grafici e viene ricordato.

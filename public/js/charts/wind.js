@@ -1,5 +1,5 @@
 import { baseLayout, midnightShapes, themeColors, xs, xDate, hoverFor } from '../charts.js';
-import { tickValsFor, tickTextFor, niceYTicks } from '../periods.js';
+import { tickValsFor, tickTextFor, niceYTicks, inWindow } from '../periods.js';
 import { formatWall, smartHover } from '../model.js';
 import { convertWind, windUnitLabel, cardinal, isFiniteNumber } from '../units.js';
 
@@ -12,10 +12,10 @@ const DENSITY = { tutto: 4, 48: 2, 24: 1 };
 export function build(station, period, { nowMs, dark = false, windUnit = 'km/h', width = 900, height = 280 } = {}) {
   const colors = themeColors(dark);
   const unit = windUnitLabel(windUnit);
-  const vv = station.serie.VV;
-  const dd = station.serie.DD;
-  const vvr = station.serie.VVR;
-  const ddr = station.serie.DDR;
+  const vv = inWindow(station.serie.VV, period, station.primoIstante, nowMs);
+  const dd = inWindow(station.serie.DD, period, station.primoIstante, nowMs);
+  const vvr = inWindow(station.serie.VVR, period, station.primoIstante, nowMs);
+  const ddr = inWindow(station.serie.DDR, period, station.primoIstante, nowMs);
 
   const conv = (s) => s.values.map((v) => convertWind(v, unit));
   const vvC = conv(vv);
@@ -40,8 +40,9 @@ export function build(station, period, { nowMs, dark = false, windUnit = 'km/h',
   const plotH = Math.max(120, (height || 280) - 70); // margins: top 20 + bottom 50
   const xSpan = (ticks[ticks.length - 1] - ticks[0]) || 86400000;
   const ySpan = yRangeExt[1] - yRangeExt[0];
-  const HALF_PX = 8;
-  const HEAD_PX = 6;
+  // Shorter arrows, scaled down on narrow (mobile) plots: total shaft ~8-14 px.
+  const HALF_PX = Math.min(7, Math.max(4, plotW * 0.008));
+  const HEAD_PX = HALF_PX * 0.75;
   const HEAD_ANG = (35 * Math.PI) / 180;
   const arrowShapes = [];
   const toPoint = (t, vxPx, vyDownPx) => ({
