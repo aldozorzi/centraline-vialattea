@@ -1,0 +1,12 @@
+{
+  "IDRETE_CODSTAZ": "PIE_998",
+  "ANAGRAFICA": { "DENOMINAZIONE": "Solo Validata", "COMUNE": "Test", "TIPO": "N" },
+  "DATI": {
+    "DATA_ORA": ["2026-12-14 00:00", "2026-12-14 00:30", "2026-12-14 01:00"],
+    "T": [null, null, null],
+    "HS": [null, null, null],
+    "DATA_ORA_HS_V": ["2026-12-12 08:00", "2026-12-13 08:00", "2026-12-14 08:00"],
+    "HS_V": [10, 12, 15]
+  },
+  "DATI_STAT": { "HS_V_LAST": 15, "HS_V_LAST_DATA": "2026-12-14 08:00" }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meteo 3R · Centraline</title>
+  <meta name="description" content="Consultazione delle centraline Meteo 3R (ARPA Piemonte) da elenco, senza mappa.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/vendor/plotly-basic.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#stationList">Vai all'elenco centraline</a>
+  <div id="srAnnouncer" class="sr-only" aria-live="polite"></div>
+
+  <header class="topbar">
+    <button id="menuBtn" class="btn btn-icon" type="button" aria-label="Apri elenco centraline" aria-expanded="false">☰</button>
+    <h1 class="app-title">Meteo 3R · Centraline</h1>
+    <div class="topbar-actions">
+      <button id="themeBtn" class="btn" type="button" title="Tema chiaro/scuro">Tema</button>
+      <button id="refreshBtn" class="btn" type="button" title="Ricarica i dati della centralina selezionata">Aggiorna</button>
+      <button id="infoBtn" class="btn" type="button">Informazioni</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" aria-label="Elenco centraline">
+      <button id="closeSidebarBtn" class="btn btn-block sidebar-close" type="button">Chiudi elenco</button>
+      <div id="listContainer"></div>
+      <button id="reloadListBtn" class="btn btn-block" type="button">Ricarica elenco</button>
+    </aside>
+    <div id="sidebarScrim" hidden></div>
+
+    <main id="detail" tabindex="-1">
+      <div id="detailContent" aria-busy="true"></div>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <span>Fonte: ARPA Piemonte – Meteo 3R. Dati automatici, non validati.</span>
+    <a href="https://www.meteo3r.it/app/public/" target="_blank" rel="noopener">App ufficiale Meteo 3R ↗</a>
+  </footer>
+
+  <dialog id="infoDialog" aria-labelledby="infoTitle">
+    <h2 id="infoTitle">Informazioni</h2>
+    <p>Visualizzatore delle centraline Meteo 3R: elenco a sinistra, dati e grafici a destra, senza mappa.</p>
+    <ul>
+      <li>Fonte dei dati: ARPA Piemonte, servizio Meteo 3R (file JSON per stazione).</li>
+      <li>I dati sono automatici e non validati: possono contenere anomalie.</li>
+      <li>L'elenco delle centraline monitorate si modifica in <code>data.json</code>.</li>
+      <li>Aggiornamento automatico ogni 5 minuti, solo per la centralina selezionata.</li>
+    </ul>
+    <p><a href="https://www.meteo3r.it/app/public/" target="_blank" rel="noopener">Meteo 3R ufficiale ↗</a></p>
+    <form method="dialog"><button class="btn btn-primary">Chiudi</button></form>
+  </dialog>
+
+  <dialog id="expandDialog" aria-labelledby="expandTitle">
+    <div class="dialog-head">
+      <h2 id="expandTitle">Grafico</h2>
+      <form method="dialog"><button class="btn" aria-label="Chiudi">✕</button></form>
+    </div>
+    <div id="expandPlot" class="chart-plot chart-plot-expanded"></div>
+    <div id="expandTable"></div>
+  </dialog>
+
+  <aside id="debugPanel" hidden aria-label="Pannello di debug"></aside>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

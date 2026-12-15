@@ -1,0 +1,14 @@
+{
+  "IDRETE_CODSTAZ": "PIE_999",
+  "ANAGRAFICA": { "DENOMINAZIONE": "Vuota", "COMUNE": "Test", "TIPO": "T" },
+  "DATI": {
+    "DATA_ORA": ["2026-12-14 00:00", "2026-12-14 00:30", "2026-12-14 01:00"],
+    "T": [null, null, null],
+    "RH": [null, null, null],
+    "P_1H": [null, null, null],
+    "VV": [null, null, null],
+    "VVR": [null, null, null],
+    "HS": [null, null, null]
+  },
+  "DATI_STAT": {}
+}

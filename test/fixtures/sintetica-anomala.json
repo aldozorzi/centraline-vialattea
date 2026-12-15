@@ -1,0 +1,11 @@
+{
+  "IDRETE_CODSTAZ": "PIE_997",
+  "ANAGRAFICA": { "DENOMINAZIONE": "Anomala", "COMUNE": "Test", "TIPO": "TV" },
+  "DATI": {
+    "DATA_ORA": ["2026-12-14 01:00", "2026-12-14 00:00", "2026-12-14 00:00", "2026-12-14 01:30"],
+    "T": ["1.5", 2, null, 3],
+    "VV": [10, 0, 5],
+    "VVR": [null, 20],
+    "DD": [90, 180, 270, 0]
+  }
+}
