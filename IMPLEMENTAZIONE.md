@@ -650,10 +650,10 @@ Griglia di card compatte, costruita solo sui campi presenti:
 | Card | Contenuto | Fonte |
 |------|-----------|-------|
 | Temperatura | ultima, min/max con etichetta giorno | `T_LAST`, `T_MIN`, `T_MAX` |
+| Neve | ultimo non validato, ultimo validato con data | `HS_LAST`, `HS_V_LAST` |
 | Umidità | ultima, min/max | `RH_*` |
 | Pioggia | ultima ora, 3h, 24h | `P_1H_LAST`, `P_3H_LAST`, `P_24H_LAST` |
 | Vento | ultimo + direzione, raffica + direzione, raffica max | `VV_LAST`, `DD_LAST`, `VVR_LAST`, `DDR_LAST`, `VVR_MAX` |
-| Neve | ultimo non validato, ultimo validato con data | `HS_LAST`, `HS_V_LAST` |
 
 Regole:
 

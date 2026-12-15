@@ -39,6 +39,16 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
     if (rows.length) cards.push({ title: 'Temperatura', rows });
   }
 
+  // Snow
+  {
+    const rows = [];
+    const hsLast = stat(station, 'HS_LAST').value ?? lastFromSeries(station, 'HS')?.v;
+    if (isFiniteNumber(hsLast)) rows.push(['Non validata', withDate(fmtVal(hsLast, 'cm', 0), stat(station, 'HS_LAST').date ?? lastFromSeries(station, 'HS')?.t ?? null, nowMs)]);
+    const hvLast = stat(station, 'HS_V_LAST').value ?? lastFromSeries(station, 'HS_V')?.v;
+    if (isFiniteNumber(hvLast)) rows.push(['Validata', withDate(fmtVal(hvLast, 'cm', 0), stat(station, 'HS_V_LAST').date ?? lastFromSeries(station, 'HS_V')?.t ?? null, nowMs)]);
+    if (rows.length) cards.push({ title: 'Neve al suolo', rows });
+  }
+
   // Humidity
   {
     const rows = [];
@@ -86,16 +96,6 @@ export function buildSummary(station, { nowMs, windUnit = 'km/h' } = {}) {
       rows.push(['Raffica max', withDate(`${fmtVal(conv(stat(station, 'VVR_MAX').value), unit)}${dir ? ` da ${dir}` : ''}`, stat(station, 'VVR_MAX').date, nowMs)]);
     }
     if (rows.length) cards.push({ title: 'Vento', rows });
-  }
-
-  // Snow
-  {
-    const rows = [];
-    const hsLast = stat(station, 'HS_LAST').value ?? lastFromSeries(station, 'HS')?.v;
-    if (isFiniteNumber(hsLast)) rows.push(['Non validata', withDate(fmtVal(hsLast, 'cm', 0), stat(station, 'HS_LAST').date ?? lastFromSeries(station, 'HS')?.t ?? null, nowMs)]);
-    const hvLast = stat(station, 'HS_V_LAST').value ?? lastFromSeries(station, 'HS_V')?.v;
-    if (isFiniteNumber(hvLast)) rows.push(['Validata', withDate(fmtVal(hvLast, 'cm', 0), stat(station, 'HS_V_LAST').date ?? lastFromSeries(station, 'HS_V')?.t ?? null, nowMs)]);
-    if (rows.length) cards.push({ title: 'Neve al suolo', rows });
   }
 
   if (!cards.length) return null;
