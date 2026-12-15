@@ -9,7 +9,7 @@ export const UNIT = 'km/h';
 
 const DENSITY = { tutto: 4, 48: 2, 24: 1 };
 
-export function build(station, period, { nowMs, dark = false, windUnit = 'km/h' } = {}) {
+export function build(station, period, { nowMs, dark = false, windUnit = 'km/h', width = 900, height = 280 } = {}) {
   const colors = themeColors(dark);
   const unit = windUnitLabel(windUnit);
   const vv = station.serie.VV;
@@ -24,32 +24,67 @@ export function build(station, period, { nowMs, dark = false, windUnit = 'km/h' 
   const allFinite = [...vvC, ...vvrC].filter(isFiniteNumber);
   const y = allFinite.length ? niceYTicks(0, Math.max(...allFinite)) : niceYTicks(0, 300);
 
-  // Directional arrows at the top of the chart, at hourly samples with a valid DD.
-  const annotations = [];
+  // Directional arrows in a reserved band above the data, at hourly samples
+  // with a valid DD. Each arrow is drawn entirely as line shapes (shaft +
+  // two head barbs aligned with the exact bearing) CENTERED on the same
+  // data-Y line, so: (1) midpoints all sit at exactly arrowY — same height
+  // for every arrow regardless of direction; (2) the head follows the shaft
+  // direction exactly (no quantized triangle marker); (3) the band above the
+  // data range leaves headroom, so arrows are never clipped by the axis top.
+  const ticks = tickValsFor(period, station.primoIstante, nowMs);
   const every = DENSITY[period] ?? 4;
+  const ySpan0 = (y.range[1] - y.range[0]) || 1;
+  const arrowY = y.range[1] + ySpan0 * 0.11;
+  const yRangeExt = [y.range[0], y.range[1] + ySpan0 * 0.24];
+  const plotW = Math.max(200, (width || 900) - 115); // margins: left 50 + right 65
+  const plotH = Math.max(120, (height || 280) - 70); // margins: top 20 + bottom 50
+  const xSpan = (ticks[ticks.length - 1] - ticks[0]) || 86400000;
+  const ySpan = yRangeExt[1] - yRangeExt[0];
+  const HALF_PX = 8;
+  const HEAD_PX = 6;
+  const HEAD_ANG = (35 * Math.PI) / 180;
+  const arrowShapes = [];
+  const toPoint = (t, vxPx, vyDownPx) => ({
+    x: xDate(t + (vxPx * xSpan) / plotW),
+    y: arrowY - (vyDownPx * ySpan) / plotH,
+  });
+  const seg = (a, b) => ({
+    type: 'line', x0: a.x, x1: b.x, y0: a.y, y1: b.y,
+    xref: 'x', yref: 'y',
+    line: { color: '#FF8400', width: 2 },
+  });
   vv.times.forEach((t, i) => {
     const d = new Date(t);
     if (d.getUTCMinutes() !== 0) return;
     if (d.getUTCHours() % every !== 0) return;
     const deg = dd.values[i];
     if (!isFiniteNumber(deg)) return;
-    const ang = ((-deg + 180) * Math.PI) / 180;
-    const ax = 15 * Math.sin(ang);
-    const ay = 15 * Math.cos(ang);
-    annotations.push({
-      x: xDate(t), y: y.range[1], xref: 'x', yref: 'y',
-      text: '', showarrow: true, arrowhead: 1, arrowsize: 1.2,
-      ax, ay, xshift: -ax / 2, yshift: -ay / 2,
-      arrowcolor: '#FF8400',
-    });
+    // DD is the direction wind comes FROM; the arrow points where it blows TO.
+    const bearing = (((deg + 180) % 360) + 360) % 360;
+    const rad = (bearing * Math.PI) / 180;
+    const sx = Math.sin(rad); // screen x component (right positive)
+    const syDown = -Math.cos(rad); // screen y component (down positive)
+    const tip = toPoint(t, sx * (HALF_PX + 2), syDown * (HALF_PX + 2));
+    const tail = toPoint(t, -sx * HALF_PX, -syDown * HALF_PX);
+    // Head barbs: from the tip, backwards along directions rotated ±35° off the shaft.
+    const cosH = Math.cos(HEAD_ANG);
+    const sinH = Math.sin(HEAD_ANG);
+    const barb = (sign) => {
+      const bx = -sx * cosH - sign * syDown * sinH;
+      const by = -syDown * cosH + sign * sx * sinH;
+      return {
+        x: xDate(t + ((sx * (HALF_PX + 2) + bx * HEAD_PX) * xSpan) / plotW),
+        y: arrowY - ((syDown * (HALF_PX + 2) + by * HEAD_PX) * ySpan) / plotH,
+      };
+    };
+    arrowShapes.push(seg(tail, tip), seg(tip, barb(1)), seg(tip, barb(-1)));
   });
 
   const layout = baseLayout({
-    ticks: tickValsFor(period, station.primoIstante, nowMs),
-    tickText: tickTextFor(tickValsFor(period, station.primoIstante, nowMs), period, nowMs),
-    yTicks: y.ticks, yTexts: y.texts, yRange: y.range, ySuffix: unit, colors,
-    shapes: midnightShapes(tickValsFor(period, station.primoIstante, nowMs), y.range, colors.axes),
-    annotations,
+    ticks,
+    tickText: tickTextFor(ticks, period, nowMs),
+    yTicks: y.ticks, yTexts: y.texts, yRange: yRangeExt, ySuffix: unit, colors,
+    shapes: [...midnightShapes(ticks, yRangeExt, colors.axes), ...arrowShapes],
   });
 
   const data = [];
@@ -87,6 +122,9 @@ export function build(station, period, { nowMs, dark = false, windUnit = 'km/h' 
       hovertext: gy.map((v, i) => `Raffica: ${v} ${unit}${gd[i] ? ` da ${gd[i]}` : ''}<br>${smartHover(gt[i], nowMs)}`),
     });
     legend.push({ label: `Raffica (${unit})`, color: '#E60000', style: 'marker' });
+  }
+  if (arrowShapes.length) {
+    legend.push({ label: 'Direzione vento', color: '#FF8400', style: 'line' });
   }
 
   return {

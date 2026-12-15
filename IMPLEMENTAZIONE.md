@@ -845,11 +845,16 @@ Tooltip: `Umidità relativa: 47 %` + data smart.
 Frecce direzionali:
 
 - solo per i campioni al minuto `00` con `DD` valido;
-- la freccia indica la direzione **di provenienza** del vento, come la rosa dei venti;
-- geometria: angolo `-DD + 180`, componenti `ax = 15·sin(angolo)`,
-  `ay = 15·cos(angolo)`, punta in cima all'asse Y con piccolo scostamento;
-- colore arancione per il vento; le raffiche restano solo nei tooltip (l'app calcola
-  anche annotazioni rosse ma non le visualizza: non le replichiamo);
+- la freccia indica la direzione **verso cui** soffia il vento (opposta a `DD`, la
+  provenienza), come la rosa dei venti;
+- sono frecce disegnate per intero come segmenti (asta + due alette di punta
+  allineate al vettore esatto), tutte centrate sulla stessa linea orizzontale in una
+  fascia riservata sopra i dati (asse Y esteso del 24%): niente annotazioni con offset
+  in pixel (altezze diverse a seconda della direzione, come nell'app ufficiale),
+  niente marker triangolari quantizzati a 90° (punta disallineata dal vettore) e
+  niente taglio al bordo superiore; la conversione pixel→dati usa le dimensioni del
+  contenitore passate al builder del grafico vento;
+- colore arancione per il vento; le raffiche restano solo nei tooltip;
 - se `DD` è assente ma `VV` c'è, il grafico resta, senza frecce.
 
 Switch unità:

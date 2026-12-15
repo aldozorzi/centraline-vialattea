@@ -310,7 +310,11 @@ export function drawChart(key, station = state.station) {
   const plotEl = document.querySelector(`[data-chart="${key}"] .chart-plot`);
   if (!mod || !plotEl || !station) return null;
   const period = state.periods[key] || defaultPeriod();
-  const chart = mod.build(station, period, chartOptions());
+  const chart = mod.build(station, period, {
+    ...chartOptions(),
+    width: plotEl.clientWidth || undefined,
+    height: plotEl.clientHeight || undefined,
+  });
   if (chart.warnings?.length) renderDebug({ message: chart.warnings.join('\n') });
 
   plotEl.style.height = window.innerWidth < 768 ? '220px' : '280px';
