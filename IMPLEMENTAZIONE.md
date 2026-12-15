@@ -5,8 +5,7 @@
 - **Ambito:** consultazione da elenco delle centraline, senza mappa, con i grafici della stazione selezionata.
 
 > Questo documento è stato implementato integralmente: applicazione in `server/` e
-> `public/`, elenco in `data.json` (due centraline: `PIE_261` e `PIE_262`), test in
-> `test/`, stato dei lavori in `PROGRESS.md`.
+> `public/`, elenco in `data.json` (§5), test in `test/`.
 
 ---
 

@@ -3,8 +3,7 @@
 Consultazione delle centraline ARPA Piemonte (Meteo 3R) **da elenco**: colonna a
 sinistra con le denominazioni, dati e grafici a destra. Nessuna mappa.
 
-La specifica completa è in [`IMPLEMENTAZIONE.md`](./IMPLEMENTAZIONE.md); lo stato dei
-lavori è in [`PROGRESS.md`](./PROGRESS.md).
+La specifica completa è in [`IMPLEMENTAZIONE.md`](./IMPLEMENTAZIONE.md).
 
 ## Avvio
 
