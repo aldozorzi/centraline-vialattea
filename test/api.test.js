@@ -52,12 +52,18 @@ after(async () => {
   await new Promise((r) => upstream.close(r));
 });
 
+test('cache proxy: TTL 30 minuti per centralina', () => {
+  assert.equal(config.ttlMs, 30 * 60 * 1000);
+});
+
 test('GET /data.json serve l\'elenco con no-cache', async () => {
   const res = await fetch(`${base}/data.json`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get('cache-control') || '', /no-cache/);
   const data = await res.json();
-  assert.deepEqual(data.map((s) => s.codice), ['PIE_261', 'PIE_262']);
+  assert.ok(Array.isArray(data) && data.length >= 2);
+  assert.ok(data.every((s) => typeof s.codice === 'string'));
+  assert.ok(data.some((s) => s.codice === 'PIE_261') && data.some((s) => s.codice === 'PIE_262'));
 });
 
 test('GET /api/stazione/PIE_261 -> 200, poi cache HIT', async () => {

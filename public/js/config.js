@@ -1,7 +1,7 @@
 // Impostazioni dell'app. Non stanno in data.json: data.json è solo l'elenco.
 export const CONFIG = {
-  refreshSeconds: 300,
-  cacheTtlMs: 300 * 1000,
+  refreshSeconds: 1800,
+  cacheTtlMs: 1800 * 1000,
   defaultPeriod: 'tutto',
   windUnit: 'km/h',
   staleAfterMs: 2 * 60 * 60 * 1000,

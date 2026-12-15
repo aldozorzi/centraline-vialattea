@@ -158,12 +158,15 @@ export function buildHeader(station, avail, { nowMs } = {}) {
   const badges = h('div', { class: 'badges', 'aria-label': 'Disponibilità misure' });
   for (const b of BADGES) {
     const availFor = avail[b.key];
+    const description = availFor.available
+      ? `${b.name}: dato disponibile`
+      : `${b.name}: ${availFor.reason}`;
     const span = h('span', {
       class: `badge${availFor.available ? ' on' : ' off'}`,
-      title: availFor.available ? 'Parametro disponibile' : availFor.reason,
+      title: description,
       text: b.label,
     });
-    span.setAttribute('aria-label', availFor.available ? `${b.label} disponibile` : `${b.label} non disponibile: ${availFor.reason}`);
+    span.setAttribute('aria-label', description);
     badges.append(span);
   }
   row.append(badges);

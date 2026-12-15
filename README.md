@@ -14,7 +14,7 @@ npm start     # poi apri http://127.0.0.1:8080/
 
 - Porta configurabile: `PORT=9000 npm start`
 - Il server ascolta solo su `127.0.0.1` e scarica i JSON da ARPA lato server
-  (proxy CORS, §3.2 del documento di implementazione), con cache di 5 minuti.
+  (proxy CORS, §3.2 del documento di implementazione), con cache di 30 minuti per centralina.
 - Nessuna chiave API, nessun build step.
 
 ## Le centraline monitorate: `data.json`
@@ -67,7 +67,7 @@ rete reale nei test.
 
 ```
 data.json               solo l'elenco delle centraline scelte
-server/                 Express: static + proxy /api/stazione/:code + cache 5 min
+server/                 Express: static + proxy /api/stazione/:code + cache 30 min
 public/
   index.html
   assets/styles.css

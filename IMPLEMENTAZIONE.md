@@ -144,12 +144,12 @@ righe, legato a `127.0.0.1`, che serve anche i file statici e applica una cache 
 
 **Cosa non risolve.** Il proxy non rende ARPA più disponibile: se il servizio è giù,
 l'errore resta. Non aggira eventuali limiti di rate (per questo la cache e il polling a
-5 minuti sono parte del progetto). Non serve a leggere file locali: i dati sono sempre
+30 minuti sono parte del progetto). Non serve a leggere file locali: i dati sono sempre
 quelli live di ARPA.
 
-**Aggiornamento.** Ogni 5 minuti la pagina richiama `/api/stazione/PIE_261`; il proxy
+**Aggiornamento.** Ogni 30 minuti la pagina richiama `/api/stazione/PIE_261`; il proxy
 rifà la richiesta ad ARPA, oppure restituisce la copia in cache se è stata scaricata da
-meno di 5 minuti. Non c'è alcun file locale da aggiornare.
+meno di 30 minuti (cache per centralina: 30 minuti, ritenuta più che sufficiente). Non c'è alcun file locale da aggiornare.
 
 ### 3.3 Struttura di un file
 
@@ -296,7 +296,7 @@ Plotly (fragilità e privacy), framework con build (non necessari per 5 grafici)
 ┌──────────────┐   /data.json    ┌─────────────────────────────┐
 │  Browser     │◄────────────────│  Express (localhost:8080)   │
 │              │                 │                             │
-│  index.html  │  /api/stazione  │  cache in memoria (5 min)   │
+│  index.html  │  /api/stazione  │  cache in memoria (30 min)   │
 │  app.js      │────────────────►│  timeout 15 s, no retry     │
 │  charts.js   │◄────────────────│  ETag/Last-Modified         │
 └──────────────┘   JSON pulito   └──────────────┬──────────────┘
@@ -415,7 +415,7 @@ Regole:
 
 ### 5.4 Impostazioni (fuori da data.json)
 
-Le poche impostazioni non stanno in `data.json`: aggiornamento (default 300 s),
+Le poche impostazioni non stanno in `data.json`: aggiornamento (default 1800 s),
 periodo iniziale (`tutto`), unità vento (`km/h`), tema. Stanno in
 `public/js/config.js`, così il file dell'elenco resta un semplice elenco. Non serve
 modificarle per aggiungere una stazione.
@@ -447,7 +447,7 @@ calcola al click.
 
 1. Aggiorna l'hash (`#PIE_261`), lo stato "selezionata" e il focus.
 2. Annulla la richiesta precedente se ancora in volo.
-3. Cerca in cache (memoria → `sessionStorage`, TTL 300 s, valore in `config.js`).
+3. Cerca in cache (memoria → `sessionStorage`, TTL 1800 s, valore in `config.js`).
 4. Se non c'è, `GET /api/stazione/PIE_261`; mostra skeleton (header + 3 card).
 5. Valida e normalizza la risposta (§6.3).
 6. Disegna header, badge, riepilogo e i grafici disponibili.
@@ -541,15 +541,15 @@ solo i valori finiti.
 
 | Livello | Politica |
 |---------|----------|
-| Server, memoria | 300 s per codice; mappa limitata alle ultime 50 stazioni |
+| Server, memoria | 1800 s (30 min) per codice; mappa limitata alle ultime 50 stazioni |
 | Server, validazione | inoltro `If-None-Match` / `If-Modified-Since`; su 304 riusa il corpo |
-| Client, `sessionStorage` | 300 s, solo le stazioni dell'elenco, chiave `meteo3r.cache.{codice}` |
+| Client, `sessionStorage` | 1800 s (30 min), solo le stazioni dell'elenco, chiave `meteo3r.cache.{codice}` |
 | Client, memoria | stessa durata, sopravvive ai cambi stazione nella stessa sessione |
-| Refresh | solo stazione attiva, ogni 300 s (`config.js`), sospeso con tab nascosta |
+| Refresh | solo stazione attiva, ogni 1800 s (`config.js`), sospeso con tab nascosta |
 | Manuale | "Aggiorna" invalida cache client e server (`?refresh=1`) e rifà la richiesta |
 
 L'upstream si aggiorna circa ogni 5 minuti (l'header `Last-Modified` di un dato delle
-09:30 era 09:35). Un polling di 300 s è adeguato; polling più aggressivo è inutile e
+09:30 era 09:35). Un polling di 1800 s è adeguato: i dati mostrati possono avere fino a 30 minuti; polling più aggressivo è inutile e
 scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 
 ### 6.7 Tassonomia errori UI
@@ -1082,7 +1082,7 @@ Stima indicativa: 6–8 giornate di lavoro, con M4 la parte più delicata.
 | Dati stagionali (neve) | grafico assente in estate | disponibilità dai dati + messaggio, non errore |
 | Fuso orario/ora legale | etichette sbagliate di 1 h | modello wall clock in UTC, test dedicati |
 | File pesante / Plotly | lentezza | bundle `basic`, 166 punti, `Plotly.react`, purge |
-| Polling eccessivo | sovraccarico/scortesia | cache 5 min, solo stazione attiva, tab nascosta |
+| Polling eccessivo | sovraccarico/scortesia | cache 30 min, solo stazione attiva, tab nascosta |
 | `data.json` scritto male | elenco vuoto | validazione, messaggi, esempio |
 | Perdita del servizio | consultazione bloccata | cache di sessione e messaggio chiaro; nessun dato finto |
 | Uso non ufficiale dei dati | ambiguità | attribuzione esplicita, disclaimer "non validato", nessun logo ARPA |

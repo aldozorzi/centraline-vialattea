@@ -46,11 +46,11 @@ export function computeAvailability(station) {
 }
 
 export const BADGES = [
-  { key: 'temperatura', label: 'T' },
-  { key: 'umidita', label: 'RH' },
-  { key: 'pioggia', label: 'P' },
-  { key: 'vento', label: 'V' },
-  { key: 'neve', label: 'N' },
+  { key: 'temperatura', label: 'T', name: 'Temperatura' },
+  { key: 'umidita', label: 'RH', name: 'Umidità relativa' },
+  { key: 'pioggia', label: 'P', name: 'Pioggia' },
+  { key: 'vento', label: 'V', name: 'Vento e raffiche' },
+  { key: 'neve', label: 'N', name: 'Neve al suolo' },
 ];
 
 export function anyChartAvailable(avail) {

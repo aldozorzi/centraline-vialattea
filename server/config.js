@@ -3,7 +3,7 @@ export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: Number(process.env.PORT || 8080),
   upstreamBase: (process.env.UPSTREAM_BASE_URL || 'https://staticm3r.arpa.piemonte.it/meteo3r_production/misure/').replace(/\/?$/, '/'),
-  ttlMs: 5 * 60 * 1000,
+  ttlMs: 30 * 60 * 1000,
   timeoutMs: 15000,
   maxBytes: 5 * 1024 * 1024,
   maxCacheEntries: 50,
