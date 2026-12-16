@@ -48,10 +48,13 @@ JSON.
 | RF7 | Ogni grafico ha i periodi Tutto / 48h / 24h, indipendenti dagli altri. |
 | RF8 | Il grafico vento ha lo switch km/h ↔ kts, applicato ad assi, tooltip e riepilogo. |
 | RF9 | Le serie assenti o interamente nulle non producono grafici vuoti: il grafico viene nascosto e la disponibilità è riassunta da badge. |
-| RF10 | L'elenco segue l'ordine di `data.json` ed è navigabile da tastiera. |
+| RF10 | L'elenco segue l'ordine salvato dall'utente (o quello di `data.json` se non c'è) ed è navigabile da tastiera. |
 | RF11 | Aggiornamento automatico della sola stazione attiva, con indicazione dell'ora di aggiornamento. |
 | RF12 | Cache di rete e indicatore di dati "freschi"/"non aggiornati". |
 | RF13 | Messaggi espliciti per codice inesistente, servizio non raggiungibile, JSON non valido, stazione senza dati. |
+| RF14 | Le centraline si riordinano trascinandole (mouse) o con pulsanti/parentesi da tastiera; l'ordine è salvato. |
+| RF15 | Ogni utente può aggiungere e rimuovere centraline personali dal browser, validate contro ARPA. |
+| RF16 | Ordine e centraline personali sono salvati nel `localStorage` e non modificano `data.json`. |
 
 ### 2.2 Requisiti non funzionali
 
@@ -68,7 +71,8 @@ JSON.
 - **Manutenibilità**: un file per grafico, un modulo per la disponibilità dati,
   fixture reali nei test.
 - **Attribuzione**: footer e pannello "Informazioni" con "Fonte: ARPA Piemonte –
-  Meteo 3R. Dati automatici, non validati." e link alla fonte.
+  Meteo 3R. Dati automatici, non validati.", link alla fonte e icona GitHub con link
+  al repository del progetto.
 
 ### 2.3 Fuori ambito (v1)
 
@@ -334,6 +338,7 @@ progetto/
 │     ├─ api.js                 ← client /api
 │     ├─ config.js              ← impostazioni (refresh, periodo, unità, tema)
 │     ├─ stations.js            ← lettura e validazione di data.json
+│     ├─ userStations.js        ← centraline personali + ordine in localStorage
 │     ├─ model.js               ← normalizzazione stazione e serie
 │     ├─ availability.js        ← check serie e badge
 │     ├─ periods.js             ← Tutto/48h/24h, tick, etichette
@@ -346,7 +351,7 @@ progetto/
 │     │  ├─ wind.js
 │     │  └─ snow.js
 │     └─ ui/
-│        ├─ list.js
+│        ├─ list.js             ← drag&drop, ↑/↓, modulo aggiunta, rimozione
 │        ├─ detail.js
 │        ├─ states.js            ← skeleton, vuoto, errore
 │        └─ a11y.js             ← tabelle alternative, focus
@@ -379,10 +384,11 @@ i dati sarebbero subito vecchi. Node/Express è quindi parte dell'app, non un'op
 
 ### 5.1 Che cos'è
 
-`data.json` contiene **solo l'elenco delle centraline che vuoi monitorare**. Per ora
-contiene esattamente due voci, `PIE_261` e `PIE_262`; il formato è pensato per
-arrivare a una decina, non di più. Non è la rete ARPA, non contiene impostazioni, non
-contiene URL e non contiene file locali.
+`data.json` è l'elenco **condiviso** delle centraline monitorate (attualmente 12
+voci). Non è la rete ARPA, non contiene impostazioni, non contiene URL e non contiene
+file locali. Ogni browser può sovrapporre a questo elenco le proprie centraline e il
+proprio ordine, salvati in `localStorage` (§5.7): `data.json` resta la base comune,
+le preferenze personali non vengono condivise né riscritte sul file.
 
 ### 5.2 Formato
 
@@ -396,8 +402,9 @@ contiene URL e non contiene file locali.
 - è un array JSON;
 - ogni elemento rappresenta una centralina;
 - l'ordine dell'array è l'ordine in colonna;
-- si aggiungono o si tolgono voci modificando l'array;
-- per ora le uniche due voci sono `PIE_261` e `PIE_262`.
+- si aggiungono o si tolgono voci modificando l'array (elenco condiviso);
+- per aggiunte personali senza toccare il repository si usa il modulo nell'app
+  (§5.7), che salva tutto nel `localStorage` del browser.
 
 ### 5.3 Campi
 
@@ -442,6 +449,34 @@ calcola al click.
 - voce non valida: scartata e conteggiata in un banner ("1 voce ignorata");
 - duplicato: prima vince, avviso;
 - array vuoto: "Nessuna centralina in data.json. Aggiungine una."
+
+### 5.7 Centraline e ordine personali (`localStorage`)
+
+La colonna sinistra fonde l'elenco condiviso con le preferenze del browser
+(`public/js/userStations.js`):
+
+- **Aggiunta**: modulo in fondo alla colonna, dopo l'elenco (codice obbligatorio,
+  nome opzionale).
+  Il codice viene normalizzato (`261` → `PIE_261`), verificato contro il proxy ARPA
+  (una stazione inesistente viene rifiutata con messaggio) e salvato in
+  `meteo3r.customStations`. Se il nome non è indicato si usa `DENOMINAZIONE` di ARPA.
+  Non è possibile aggiungere una centralina già presente nell'elenco.
+- **Rimozione**: solo per le centraline personali (pulsante ✕); le voci di
+  `data.json` non sono rimovibili dal browser.
+- **Riordino**: drag & drop con la maniglia ⋮⋮, pulsanti ↑/↓ (sempre visibili su
+  mobile) o `Alt+↑`/`Alt+↓` da tastiera. L'ordine completo viene salvato in
+  `meteo3r.stationOrder`.
+- **Fusione**: prima i codici nell'ordine salvato, poi le eventuali novità di
+  `data.json` o personali non ancora ordinate, nell'ordine di arrivo. Un codice
+  personale che esiste già in `data.json` viene ignorato (vince la voce condivisa).
+- **Limiti e robustezza**: massimo 200 centraline personali; storage non disponibile
+  o corrotto → si ricade sull'elenco di `data.json` senza errori bloccanti.
+- **Reset**: cancellando `meteo3r.stationOrder` e `meteo3r.customStations` dal
+  browser si torna all'elenco condiviso.
+
+Queste preferenze sono **per browser/dispositivo**: non viaggiano con l'account e non
+modificano il repository. Per aggiungere centraline in modo permanente per tutti si
+modifica `data.json` e si deploya.
 
 ---
 
@@ -594,7 +629,7 @@ scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ Centraline Vialattea                     [tema] [info]          │
 ├──────────────────────┬─────────────────────────────────────────────────────┤
-│ 2 centraline         │  CLOT DELLA SOMA                     PIE_261  [↗]   │
+│ 12 centraline        │  CLOT DELLA SOMA                     PIE_261  [↗]   │
 │                      │  Pragelato (TO) · 2150 m · bacino PELLICE            │
 │ • Clot Della Soma    │  TIPO HNPTV · Note: dati neve annullati in estate   │
 │   PIE_261            │  [T] [RH] [P] [V] [N]     ultimo dato 09:30         │
@@ -622,16 +657,21 @@ scortese. Le richieste sono sequenziali, mai in parallelo su molte stazioni.
 
 ### 7.2 Sidebar
 
-- Intestazione: solo il conteggio ("2 centraline").
-- Nessuna ricerca e nessun raggruppamento: l'elenco è nell'ordine esatto di
-  `data.json`. Per ora sono due voci, il formato ne regge una decina; solo se
-  crescesse molto si aggiunge la ricerca.
-- Voce: nome in grassetto, codice sotto in piccolo; stato selezionato evidente.
-- Tastiera: `↑`/`↓` spostano la selezione, `Home`/`End`, `Enter` apre, `Tab` esce.
-  La lista usa `role="listbox"` e `aria-activedescendant`.
-- Stato vuoto: "Nessuna centralina in data.json. Aggiungine una."
+- Intestazione: conteggio delle centraline.
+- Modulo di aggiunta **in fondo all'elenco** (dopo le centraline): titolo, codice
+  (obbligatorio) e nome (opzionale), con messaggio di esito; la centralina viene
+  verificata su ARPA prima di essere salvata.
+- Nessuna ricerca e nessun raggruppamento: l'elenco è quello condiviso più le
+  centraline personali, nell'ordine scelto dall'utente.
+- Voce: maniglia ⋮⋮ per il trascinamento, nome in grassetto, codice sotto in piccolo,
+  etichetta "personale" per le centraline aggiunte; pulsanti ↑/↓ e ✕ (solo personali).
+- Tastiera: `↑`/`↓` spostano la selezione, `Home`/`End`, `Enter` apre, `Tab` esce,
+  `Alt+↑`/`Alt+↓` riordinano. La lista usa `role="listbox"` e `aria-activedescendant`.
+- Feedback: toast di conferma per aggiunta/rimozione; messaggi d'errore inline.
+- Stato vuoto: "Nessuna centralina. Aggiungine una con il modulo qui sotto."
 - Mobile: la sidebar diventa un drawer a tutta altezza, aperto da un pulsante
-  "Centraline"; si chiude alla selezione.
+  "Centraline"; i pulsanti di riordino sono sempre visibili (il drag&drop HTML5 non
+  è affidabile su touch).
 
 ### 7.3 Intestazione della stazione
 
@@ -693,7 +733,11 @@ Struttura uniforme:
 ### 7.6 Controlli globali
 
 - Tema chiaro/scuro (default: preferenza di sistema), persistito.
-- "Informazioni": fonte, disclaimer, versione, data di costruzione, link al progetto.
+- "Informazioni": fonte, disclaimer, aggiornamento automatico e nota in linguaggio
+  utente: le centraline personali e l'ordine restano **solo nel browser** e non sono
+  visibili agli altri utenti.
+- Footer: fonte dati, link all'app ufficiale Meteo 3R e icona **GitHub** con link al
+  repository del progetto.
 
 ### 7.7 Responsive
 
@@ -741,10 +785,13 @@ al container tramite `ResizeObserver`.
 | `meteo3r.windUnit` | `km/h` o `kts` |
 | `meteo3r.period` | ultimo periodo scelto (default per i nuovi grafici) |
 | `meteo3r.theme` | `chiaro`/`scuro`/`auto` |
+| `meteo3r.stationOrder` | array di codici nell'ordine scelto (drag/pulsanti/tastiera) |
+| `meteo3r.customStations` | array `{ code, name }` delle centraline personali |
 | `meteo3r.cache.{code}` | payload con timestamp (sessionStorage) |
 
 L'hash `#PIE_261` ha precedenza sulla preferenza salvata: un link condiviso apre
-sempre la stazione indicata.
+sempre la stazione indicata. Le preferenze sono per browser: cancellare le chiavi
+`stationOrder` e `customStations` ripristina l'elenco di `data.json`.
 
 ---
 
@@ -1028,7 +1075,9 @@ chiamano la rete.
 - tick Y tondi per span piccoli e grandi;
 - cumulata pioggia: ripartenza a inizio finestra, ore mancanti;
 - freschezza: ultimo dato valido, soglia 2 ore, fuso Europe/Rome;
-- serializzazione hash e precedenza sull'ultima stazione.
+- serializzazione hash e precedenza sull'ultima stazione;
+- preferenze utente: ordine salvato, fusione con `data.json`, centraline personali
+  (aggiunta, duplicati, rimozione, storage corrotto).
 
 ### 10.3 Test di integrazione (senza browser)
 
@@ -1039,28 +1088,33 @@ chiamano la rete.
 
 ### 10.4 Checklist manuale di accettazione
 
-1. Con `PIE_261` e `PIE_262` in `data.json`, l'elenco appare subito, anche con rete lenta.
+1. Con l'elenco di `data.json`, la colonna appare subito, anche con rete lenta.
 2. `PIE_261` mostra tutti i grafici disponibili; nessun errore in console.
 3. `PIE_262` mostra temperatura, umidità, pioggia, neve; **nessuna** card vento.
 4. `PIE_262` mostra la neve non validata e quella validata, senza linee inventate.
 5. Tutto/48h/24h cambiano tick e intervallo senza ricaricare la pagina.
 6. Lo switch vento aggiorna asse, tooltip e card; dopo refresh resta impostato.
 7. La cumulata pioggia riparte da zero passando a 24h.
-8. L'ordine della colonna è quello di `data.json`; `↑`/`↓`/`Enter` funzionano.
-9. Refresh manuale e automatico aggiornano l'ora visualizzata.
+8. L'ordine della colonna è quello salvato; `↑`/`↓`/`Enter` funzionano.
+9. Refresh automatico e freschezza dell'ultimo dato sono corretti.
 10. Un codice errato in `data.json` produce un messaggio chiaro, non un crash.
 11. Con `data.json` malformato l'app mostra l'errore e resta navigabile.
-12. Layout a 360 px senza scroll orizzontale; drawer usabile.
-13. Solo tastiera: si raggiungono elenco, stazione, selettori e "espandi".
-14. Stampa: elenco + stazione selezionata con i grafici, senza sidebar.
-15. Tema scuro leggibile; contrasto verificato.
-16. `?debug=1` mostra URL, tempi e conteggi delle serie.
+12. Trascinando una voce l'ordine cambia e resta dopo il reload.
+13. `Alt+↑`/`Alt+↓` e i pulsanti ↑/↓ riordinano e salvano.
+14. Aggiunta di una centralina personale valida: compare in elenco con etichetta
+    "personale", viene selezionata e resta dopo il reload; rimozione con ✕.
+15. Aggiunta di un codice inesistente o già presente: messaggio d'errore, nessuna voce.
+16. Layout a 360 px senza scroll orizzontale; drawer usabile, pulsanti di riordino visibili.
+17. Solo tastiera: si raggiungono elenco, modulo di aggiunta, stazione, selettori e "espandi".
+18. Stampa: elenco + stazione selezionata con i grafici, senza sidebar.
+19. Tema scuro leggibile; contrasto verificato.
+20. `?debug=1` mostra URL, tempi e conteggi delle serie.
 
 ### 10.5 Prestazioni
 
-- `data.json` con 2 voci (formato fino a ~10): rendering elenco < 20 ms.
+- elenco con 12 voci + personali: rendering < 30 ms.
 - Cambio stazione in cache < 400 ms; da rete < 1,5 s su 4G.
-- Memoria: < 80 MB con 5 grafici e le 2 stazioni in cache (fino a 10).
+- Memoria: < 80 MB con 5 grafici e le stazioni in cache.
 - Nessun `requestAnimationFrame` perpetuo, nessun timer oltre al refresh.
 
 ---
@@ -1070,7 +1124,7 @@ chiamano la rete.
 | Milestone | Contenuto | Criterio di accettazione |
 |-----------|-----------|--------------------------|
 | **M0** Scheletro | server Express, static, `/api/station`, `/data.json`, log | `npm start` apre la pagina e restituisce il JSON di 261 |
-| **M1** `data.json` + elenco | array, validazione, ordine, hash, tastiera | `PIE_261` e `PIE_262` sono navigabili, deep link funzionante |
+| **M1** `data.json` + elenco | array, validazione, ordine, hash, tastiera, drag&drop, centraline personali | elenco navigabile, deep link, ordine e personali persistenti |
 | **M2** Caricamento + testata | fetch/cache/abort, normalizzazione, dati identificativi, badge, riepilogo | 261 e 262 mostrano header e card corrette |
 | **M3** Grafici base | Plotly, temperatura, umidità, stato vuoto | 2 grafici corretti e responsive |
 | **M4** Grafici complessi | pioggia + cumulata, vento + raffiche + frecce, neve + validata | parità visiva sui casi 261/262 |

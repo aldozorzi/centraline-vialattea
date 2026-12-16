@@ -7,6 +7,7 @@ import { computeAvailability, anyChartAvailable } from './availability.js';
 import { PERIODS, PERIOD_LABELS } from './periods.js';
 import { windUnitLabel } from './units.js';
 import { loadStationRaw, cachePeek, cacheStore, cacheInvalidate, lastFetchInfo } from './api.js';
+import { mergeStations, setOrder, addCustom, removeCustom } from './userStations.js';
 import { renderList } from './ui/list.js';
 import { buildHeader, buildSummary } from './ui/detail.js';
 import { skeletonDetail, errorPanel, emptyPanel, staleBanner } from './ui/states.js';
@@ -39,7 +40,9 @@ const els = {
 };
 
 const state = {
-  stations: [],
+  baseStations: [], // shared list from data.json
+  stations: [], // merged with personal stations + saved order
+  listBanner: null,
   selectedCode: null,
   focusedIndex: 0,
   station: null,
@@ -99,6 +102,106 @@ function renderDebug(extra = {}) {
 }
 
 // ---------------- station list ----------------
+let toastTimer = null;
+function showToast(text) {
+  document.querySelector('.toast')?.remove();
+  const el = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', text });
+  document.body.append(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3500);
+}
+
+function onListSelect(code, index) {
+  state.focusedIndex = index;
+  selectStation(code);
+}
+
+/** Drag/arrow reorder: move one entry, persist the full order in localStorage. */
+function onListReorder(from, to, { focus = false } = {}) {
+  const n = state.stations.length;
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+  const [moved] = state.stations.splice(from, 1);
+  state.stations.splice(to, 0, moved);
+  setOrder(state.stations.map((s) => s.code));
+  state.focusedIndex = to;
+  renderStationList();
+  // Only keyboard-driven moves restore the list focus ring; drag and mouse
+  // buttons must not leave the moved station looking active.
+  if (focus) state.listController?.listEl?.focus();
+  announce(`${moved.name} spostata in posizione ${to + 1}`);
+}
+
+/** Add a personal station: validate it upstream, then keep it in localStorage. */
+async function onListAdd(code, name) {
+  if (state.stations.some((s) => s.code === code)) {
+    return { ok: false, error: 'Centralina già presente nell\'elenco.' };
+  }
+  let payload = cachePeek(code);
+  if (!payload) {
+    try {
+      const fetched = await loadStationRaw(code);
+      payload = fetched.payload;
+      cacheStore(code, payload);
+    } catch (e) {
+      return { ok: false, error: e?.message || 'Centralina non trovata.' };
+    }
+  }
+  const arpaName = payload?.ANAGRAFICA?.DENOMINAZIONE;
+  const displayName = name || (typeof arpaName === 'string' && arpaName.trim() ? titleCase(arpaName.trim()) : code);
+  const res = addCustom(code, displayName);
+  if (!res.ok) return res;
+  state.stations = mergeStations(state.baseStations);
+  setOrder(state.stations.map((s) => s.code));
+  state.focusedIndex = Math.max(0, state.stations.findIndex((s) => s.code === code));
+  selectStation(code);
+  showToast(`${displayName} aggiunta alle tue centraline`);
+  return { ok: true };
+}
+
+/** Remove a personal station and forget it from the saved order. */
+function onListRemove(code) {
+  const entry = state.stations.find((s) => s.code === code);
+  removeCustom(code);
+  state.stations = mergeStations(state.baseStations);
+  setOrder(state.stations.map((s) => s.code));
+  if (state.selectedCode === code) {
+    const first = state.stations[0];
+    if (first) {
+      selectStation(first.code);
+    } else {
+      state.selectedCode = null;
+      state.station = null;
+      state.avail = null;
+      prefs.setLastStation('');
+      history.replaceState(null, '', location.pathname + location.search);
+      purgeCharts();
+      els.detailContent.textContent = '';
+      els.detailContent.append(emptyPanel({ fields: [] }));
+      els.detailContent.setAttribute('aria-busy', 'false');
+      renderStationList();
+    }
+  } else {
+    state.focusedIndex = Math.max(0, state.focusedIndex - 1);
+    renderStationList();
+  }
+  const removedName = entry?.name || code;
+  announce(`${removedName} rimossa dalle tue centraline`);
+  showToast(`${removedName} rimossa dalle tue centraline`);
+}
+
+/** Single render path for the left column, with all persistence handlers wired. */
+function renderStationList() {
+  state.listController = renderList(els.listContainer, state.stations, {
+    selectedCode: state.selectedCode || '',
+    focusedIndex: state.focusedIndex,
+    banner: state.listBanner || null,
+    onSelect: onListSelect,
+    onReorder: onListReorder,
+    onRemove: onListRemove,
+    onAdd: onListAdd,
+  });
+}
+
 async function loadStations() {
   let result;
   try {
@@ -106,31 +209,24 @@ async function loadStations() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     result = parseStations(await res.text());
   } catch (e) {
-    result = { stations: [], warnings: [], skipped: 0, error: `Impossibile leggere data.json: ${e?.message || e}` };
+    result = { stations: [], warnings: [], skipped: 0, error: `Impossibile leggere l'elenco delle centraline: ${e?.message || e}` };
   }
 
-  state.stations = result.stations;
+  state.baseStations = result.stations;
+  state.stations = mergeStations(result.stations);
 
-  let banner = null;
+  state.listBanner = null;
   if (result.error) {
-    banner = h('div', { class: 'banner banner-warn', role: 'alert', text: result.error });
+    state.listBanner = h('div', { class: 'banner banner-warn', role: 'alert', text: result.error });
   } else if (result.skipped > 0) {
-    banner = h('div', {
+    state.listBanner = h('div', {
       class: 'banner banner-warn', role: 'status',
-      text: `${result.skipped} ${result.skipped === 1 ? 'voce ignorata' : 'voci ignorate'} in data.json.`,
+      text: `${result.skipped} ${result.skipped === 1 ? 'voce ignorata' : 'voci ignorate'} nell'elenco delle centraline.`,
     });
   }
 
   const initial = resolveInitialCode();
-  state.listController = renderList(els.listContainer, state.stations, {
-    selectedCode: state.selectedCode || initial || '',
-    focusedIndex: state.focusedIndex,
-    banner,
-    onSelect: (code, index) => {
-      state.focusedIndex = index;
-      selectStation(code);
-    },
-  });
+  renderStationList();
 
   if (state.stations.length) {
     const def = initial && state.stations.some((s) => s.code === initial) ? initial : state.stations[0].code;
@@ -154,14 +250,7 @@ function resolveInitialCode() {
 }
 
 function refreshListSelection() {
-  state.listController = renderList(els.listContainer, state.stations, {
-    selectedCode: state.selectedCode || '',
-    focusedIndex: state.focusedIndex,
-    onSelect: (code, index) => {
-      state.focusedIndex = index;
-      selectStation(code);
-    },
-  });
+  renderStationList();
 }
 
 // ---------------- selection / loading ----------------

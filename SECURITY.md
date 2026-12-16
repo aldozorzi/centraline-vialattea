@@ -5,21 +5,24 @@ Verification Standard (ASVS) 4.0** e i riferimenti OWASP Top 10 (2021) / OWASP C
 Sheet Series applicabili. Superficie: proxy Express (`server/`), funzione serverless
 (`api/`), frontend statico (`public/`), dati esterni ARPA.
 
-Verifica finale: `npm test` **29/29 verdi** (3 test di sicurezza aggiunti), header
+Verifica finale: `npm test` **36/36 verdi** (3 test di sicurezza aggiunti), header
 controllati a runtime con `curl`.
 
 ---
 
 ## Contesto e superficie d'attacco
 
-Non ci sono database, form, autenticazione né input utente persistito. Le superfici
-utili di un attaccante sono:
+Non ci sono database, autenticazione né input utente inviato al server. Esiste un
+modulo di aggiunta centraline, ma i dati restano nel `localStorage` del browser. Le
+superfici utili di un attaccante sono:
 
 1. il **codice stazione** nell'URL (`/api/station/:code`) e nell'hash (`#CODICE`);
 2. il **JSON di ARPA** (dati di terze parti non fidati, resi nell'interfaccia);
 3. il file **`public/data.json`** (editabile dall'utente, servito al client);
-4. il **proxy** come risorsa esposta (SSRF/abuso verso ARPA);
-5. il **frontend** (XSS, dipendenze).
+4. i dati **personali nel `localStorage`** (codice e nome delle centraline aggiunte
+   dal browser): input utente persistito solo lato client, mai inviato al server;
+5. il **proxy** come risorsa esposta (SSRF/abuso verso ARPA);
+6. il **frontend** (XSS, dipendenze).
 
 ---
 
@@ -55,6 +58,11 @@ utili di un attaccante sono:
 - Il proxy non accetta URL arbitrari: costruisce solo
   `upstreamBase + misure_{code}.json` con `code` validato da regex
   `^[A-Za-z]{2,4}_[A-Za-z0-9]{1,10}$` — niente open proxy.
+- Centraline personali (`userStations.js`): codice normalizzato con la stessa regex,
+  esistenza verificata su ARPA prima del salvataggio, nome renderizzato solo come
+  testo, limite di 200 voci. Il `localStorage` è modificabile dall'utente per
+  definizione: un valore manomesso produce al massimo una voce non valida (scartata
+  o con errore di caricamento), mai esecuzione di codice.
 
 ### A05 Security Misconfiguration — ✅ (dopo fix)
 - Applicate in questo audit (prima assenti o parziali):
