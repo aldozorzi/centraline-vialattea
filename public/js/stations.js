@@ -13,12 +13,12 @@ export function normalizeCode(raw) {
 
 function errorWithPosition(text, err) {
   const match = /position\s+(\d+)/i.exec(err?.message || '');
-  if (!match) return `data.json non è JSON valido: ${err?.message || err}`;
+  if (!match) return `L'elenco delle centraline non è leggibile: ${err?.message || err}`;
   const pos = Number(match[1]);
   const before = text.slice(0, pos);
   const line = before.split('\n').length;
   const col = pos - before.lastIndexOf('\n');
-  return `data.json non è JSON valido (riga ${line}, colonna ${col}): ${err?.message || err}`;
+  return `L'elenco delle centraline non è valido (riga ${line}, colonna ${col}).`;
 }
 
 /**
@@ -37,7 +37,7 @@ export function parseStations(text) {
 
 export function validateStationEntries(data) {
   if (!Array.isArray(data)) {
-    return { stations: [], warnings: [], skipped: 0, error: 'data.json deve essere un elenco (un array) di centraline.' };
+    return { stations: [], warnings: [], skipped: 0, error: "L'elenco delle centraline deve essere un array." };
   }
   const stations = [];
   const warnings = [];

@@ -3,7 +3,8 @@
 Visualizzatore delle centraline Meteo 3R della Vialattea: elenco delle stazioni a
 sinistra, dati e grafici a destra, senza mappa.
 
-La specifica completa è in [`IMPLEMENTAZIONE.md`](./IMPLEMENTAZIONE.md).
+La specifica completa è in [`IMPLEMENTAZIONE.md`](./IMPLEMENTAZIONE.md); le modifiche
+nel tempo sono in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Avvio in locale
 
@@ -62,12 +63,30 @@ Formato di una voce: `{ "code": "PIE_261", "name": "Clot Della Soma" }`.
   presente nel file ARPA.
 - L'ordine delle voci nell'array è l'ordine mostrato in colonna.
 
-Per aggiungere una centralina: aggiungi un oggetto all'array in `public/data.json`,
-salva (ed esegui il push se sei in produzione), poi ricarica la pagina. Non serve
-sapere quali sensori ha: i grafici disponibili sono calcolati dai dati al momento del
-click. Le serie assenti o tutte nulle non producono grafici vuoti: il grafico viene
-nascosto e il corrispondente badge in testata (T, RH, P, V, N) risulta spento, con il
-tooltip che indica il parametro e il motivo (es. "Vento e raffiche: nessun dato…").
+`public/data.json` è l'elenco **condiviso** (quello che finisce nel repository). Ogni
+utente, dal browser, può però costruirsi il proprio elenco senza toccare il file:
+
+- **aggiungere** una centralina dal modulo in fondo alla colonna sinistra (basta il
+  codice ARPA, es. `PIE_200` o `200`; il nome è opzionale e, se omesso, viene preso
+  dalla stazione);
+- **rimuovere** una centralina personale (pulsante ✕ sulla voce; le voci di
+  `data.json` non sono rimovibili dal browser);
+- **riordinare** l'elenco trascinando le voci (maniglia ⋮⋮) oppure con i pulsanti ↑/↓
+  o, da tastiera, `Alt+↑` / `Alt+↓`. Su touch il trascinamento HTML5 non è affidabile:
+  usare i pulsanti, sempre visibili su mobile.
+
+Queste preferenze sono salvate **solo nel `localStorage` del browser** (`stationOrder`
+e `customStations`): valgono per quell'utente e quel dispositivo, non modificano
+`data.json` e non vengono condivise. Un nuovo visitatore vede l'elenco di
+`data.json`; per aggiungere centraline in modo permanente per tutti si modifica
+`public/data.json` e si esegue il push. Le centraline personali vengono validate
+contro il servizio ARPA prima di essere accettate.
+
+Non serve sapere quali sensori abbia una stazione: i grafici disponibili sono
+calcolati dai dati al momento del click. Le serie assenti o tutte nulle non producono
+grafici vuoti: il grafico viene nascosto e il corrispondente badge in testata
+(T, RH, P, V, N) risulta spento, con il tooltip che indica il parametro e il motivo
+(es. "Vento e raffiche: nessun dato…").
 
 ## Grafici
 
@@ -95,9 +114,15 @@ disponibili (con data e ora); il vento segue l'unità scelta (km/h o kts).
 
 - La stazione selezionata è indicata nell'URL (`#CODICE`): un link condiviso apre
   direttamente quella stazione.
-- Elenco navigabile da tastiera (↑/↓, Home/End, Invio); su mobile diventa un drawer.
+- Elenco navigabile da tastiera (↑/↓, Home/End, Invio; `Alt+↑/↓` per riordinare);
+  trascinabile con il mouse e su mobile diventa un drawer.
 - Pulsante **Tema** per chiaro/scuro/automatico; pulsante **Informazioni** con
-  fonte dati e avvertenza sui dati non validati.
+  fonte dati, avvertenza sui dati non validati e nota che le centraline personali e
+  l'ordine restano solo nel browser.
+- Footer con fonte dati, link all'app ufficiale e icona **GitHub** verso il repository.
+- Preferenze locali: `meteo3r.stationOrder` (ordine), `meteo3r.customStations`
+  (centraline personali), più tema, unità vento, periodo e ultima stazione. Per
+  ripartire dall'elenco di `data.json` basta cancellare queste chiavi dal browser.
 - Intestazione stazione con comune, quota, bacino, tipo, note ARPA e indicazione
   di freschezza dell'ultimo dato.
 
@@ -107,10 +132,11 @@ disponibili (con data e ora); il vento segue l'unità scelta (km/h o kts).
 npm test
 ```
 
-26 test: modello dati, periodi/tick, unità, validazione di `data.json`, disponibilità
+36 test: modello dati, periodi/tick, unità, validazione di `data.json`, disponibilità
 sui file reali `PIE_261`/`PIE_262` e su fixture sintetiche, proxy Express con upstream
-di prova (200/404/502/504, cache HIT, refresh, codice invalido, TTL 30 minuti).
-Nessuna chiamata di rete reale nei test.
+di prova (200/404/502/504, cache HIT, refresh, codice invalido, TTL 30 minuti, header
+di sicurezza, errori non cachati), preferenze utente (`stationOrder`,
+`customStations`, fusione con `data.json`). Nessuna chiamata di rete reale nei test.
 
 ## Struttura
 
@@ -126,9 +152,11 @@ public/
   js/
     app.js              stato, hash routing, refresh automatico
     api.js stations.js model.js availability.js periods.js units.js config.js
+    userStations.js     centraline personali + ordine in localStorage
     charts.js           base Plotly comune
     charts/             un modulo per grafico
-    ui/                 list, detail (testata+riepilogo), states, a11y/tabelle
+    ui/                 list (drag&drop, add/remove), detail (testata+riepilogo),
+                        states, a11y/tabelle
 test/                   fixture reali + sintetiche, unit e integration test
 ```
 

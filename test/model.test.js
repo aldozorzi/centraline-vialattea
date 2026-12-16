@@ -12,6 +12,7 @@ import { kmhToKts, convertWind, cardinal } from '../public/js/units.js';
 import { tickValsFor, tickTextFor, niceYTicks, windowFor, inWindow } from '../public/js/periods.js';
 import { cumulativeFor } from '../public/js/charts/rain.js';
 import { normalizeCode, parseStations, validateStationEntries } from '../public/js/stations.js';
+import { titleCase } from '../public/js/ui/a11y.js';
 import * as windChart from '../public/js/charts/wind.js';
 import * as snowChart from '../public/js/charts/snow.js';
 
@@ -19,6 +20,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFile(join(here, 'fixtures', name), 'utf8').then((t) => JSON.parse(t));
 
 const NOW = parseWallClock('2026-12-15 09:30');
+
+test('titleCase: word-wise, hyphens and apostrophes', () => {
+  assert.equal(titleCase('CLOT DELLA SOMA'), 'Clot Della Soma');
+  assert.equal(titleCase("SAUZE D'OULX"), "Sauze D'Oulx");
+  assert.equal(titleCase("lago pilone - sauze d'oulx"), "Lago Pilone - Sauze D'Oulx");
+  assert.equal(titleCase(''), '');
+});
 
 test('parseWallClock: ARPA format, timezone independent', () => {
   assert.equal(parseWallClock('2026-12-15 09:30'), Date.UTC(2026, 11, 15, 9, 30));
@@ -153,8 +161,8 @@ test('parseStations: list, duplicates, invalid entries, malformed JSON', () => {
   assert.equal(r.skipped, 3);
   assert.ok(r.warnings.length >= 3);
 
-  assert.match(parseStations('{not json').error, /data\.json non è JSON valido/);
-  assert.match(parseStations('{"a":1}').error, /deve essere un elenco/);
+  assert.match(parseStations('{not json').error, /L'elenco delle centraline non è/);
+  assert.match(parseStations('{"a":1}').error, /deve essere un array/);
   assert.deepEqual(validateStationEntries([]).stations, []);
 });
 

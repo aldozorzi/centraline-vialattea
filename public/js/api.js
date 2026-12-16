@@ -56,8 +56,8 @@ export class ApiError extends Error {
 }
 
 function userMessageFor(status, detail) {
-  if (status === 400) return 'Codice centralina non valido. Verificare data.json.';
-  if (status === 404) return 'Centralina non trovata. Verificare il codice in data.json.';
+  if (status === 400) return 'Codice centralina non valido. Verificare il codice.';
+  if (status === 404) return 'Centralina non trovata. Verificare il codice.';
   if (status === 504) return 'Il servizio ARPA ha impiegato troppo tempo a rispondere. Riprova fra poco.';
   if (status === 502) return 'Servizio ARPA non raggiungibile. Riprova fra poco.';
   if (status === 0) return 'Nessuna connessione.';

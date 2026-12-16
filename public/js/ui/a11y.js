@@ -41,8 +41,11 @@ export function buildDataTable(title, table) {
 
 export function titleCase(text) {
   if (!text) return '';
-  const lower = String(text).toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+  // Capitalize every word, including after hyphen/apostrophe: "SAUZE D'OULX"
+  // -> "Sauze D'Oulx"; already-cased names stay readable ("Clot Della Soma").
+  return String(text)
+    .toLowerCase()
+    .replace(/(^|[\s\-'’(])(\p{L})/gu, (match, sep, letter) => sep + letter.toUpperCase());
 }
 
 export function announce(message) {
