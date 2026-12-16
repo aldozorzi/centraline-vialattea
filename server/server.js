@@ -16,9 +16,13 @@ export function createApp() {
   app.disable('x-powered-by');
 
   app.use((req, res, next) => {
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
   });
 
@@ -51,6 +55,9 @@ export function createApp() {
       }
       res.json(result.json);
     } catch (e) {
+      // Errors are never cached (an upstream hiccup must not stick at the edge
+      // for s-maxage seconds) and never leak stack traces.
+      res.setHeader('Cache-Control', 'private, no-store');
       if (e instanceof UpstreamError) {
         res.status(e.status).json({ error: e.message, detail: e.detail, code: req.params.code });
       } else {
@@ -60,6 +67,7 @@ export function createApp() {
   });
 
   app.use('/api', (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
     res.status(404).json({ error: 'Endpoint non trovato', detail: req.originalUrl, code: null });
   });
 

@@ -132,3 +132,29 @@ test('CSP header present', async () => {
   const res = await fetch(`${base}/api/station/PIE_261`);
   assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
 });
+
+test('security headers present (OWASP)', async () => {
+  const res = await fetch(`${base}/`);
+  const h = (k) => res.headers.get(k) || '';
+  assert.match(h('x-frame-options'), /^DENY$/i, 'X-Frame-Options DENY');
+  assert.match(h('content-security-policy'), /frame-ancestors 'none'/, 'CSP frame-ancestors');
+  assert.match(h('content-security-policy'), /object-src 'none'/, 'CSP object-src');
+  assert.match(h('strict-transport-security'), /max-age=31536000/, 'HSTS');
+  assert.match(h('permissions-policy'), /camera=\(\)/, 'Permissions-Policy');
+  assert.match(h('cross-origin-opener-policy'), /same-origin/, 'COOP');
+  assert.match(h('x-content-type-options'), /nosniff/, 'nosniff');
+  assert.equal(res.headers.get('x-powered-by'), null, 'x-powered-by rimosso');
+});
+
+test('error responses are never cached', async () => {
+  const missing = await fetch(`${base}/api/station/PIE_9999`);
+  assert.equal(missing.status, 404);
+  assert.match(missing.headers.get('cache-control') || '', /no-store/, '404 no-store');
+  const invalid = await fetch(`${base}/api/station/%2E%2E%2Fetc`);
+  assert.equal(invalid.status, 400);
+  assert.match(invalid.headers.get('cache-control') || '', /no-store/, '400 no-store');
+  const api404 = await fetch(`${base}/api/nope`);
+  assert.equal(api404.status, 404);
+  assert.match(api404.headers.get('cache-control') || '', /no-store/, 'api 404 no-store');
+  assert.ok(!JSON.stringify(await api404.json()).includes('at '), 'no stack traces in error body');
+});
